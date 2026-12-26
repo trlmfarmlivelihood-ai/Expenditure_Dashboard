@@ -10,28 +10,37 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbzgbp2l6z6vitzPZtxATIYo__YGGw--9JZnoQjEh6ld7FxW8HPu1zMIi9WqUuXj-6r5/exec";
 </script>
 <style>
-:root{color-scheme:light;--page:#f5f7f5;--card:#fff;--ink:#191919;--ink2:#5c635d;--line:#e3e7e3;--axis:#c2c7c2;--bar:#008a17;--track:#d7ebda;--bad:#c52f30;--hover:#f0f5f1}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0f0d;--card:#191919;--ink:#efefef;--ink2:#a3a8a3;--line:#303330;--axis:#4a4e4a;--bar:#0aac23;--track:#1d3a22;--bad:#f07576;--hover:#222622}}
+:root{color-scheme:light;--page:#eef4f8;--card:#fff;--ink:#191919;--ink2:#55605a;--line:#e1e8ea;--axis:#b9c4c6;--bad:#c52f30;
+--band:#0b5c3a;--month:#257de0;--dist:#f47230;--used:#008a17;--track:#d7ebda;--headA:#0b6b45;--headB:#1b5296;
+--gBg:#dff3e4;--gInk:#0b5328;--bBg:#dfecfc;--bInk:#134381;--oBg:#fde6d8;--oInk:#7c3208;--vBg:#e8e3fb;--vInk:#3f2a99;--hover:#f0f5fa;--zebra:#f6fafb}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0c1113;--card:#191919;--ink:#efefef;--ink2:#a7aeaa;--line:#2f3434;--axis:#4a5152;--bad:#f07576;
+--band:#0a4a30;--month:#338ced;--dist:#e76624;--used:#0aac23;--track:#1d3a22;--headA:#0c5236;--headB:#173f73;
+--gBg:#143522;--gInk:#a5e5b8;--bBg:#142f52;--bInk:#b3d3fb;--oBg:#45230f;--oInk:#fbc4a3;--vBg:#2b2452;--vInk:#cfc5fb;--hover:#232a2e;--zebra:#1e2122}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+header{background:var(--band);color:#fff}
+.bar{max-width:1180px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header .sub,header .status{color:#d3ebdd}
 h1{font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
 h2{font-size:16px;margin:0}
 .sub{color:var(--ink2);font-size:13px;margin:2px 0 0}
 .status{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px}
 button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;min-height:40px;padding:0 12px}
 button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
-:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+:focus-visible{outline:2px solid var(--month);outline-offset:2px}
 .filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
 .filters label{font-size:13px;color:var(--ink2);display:grid;gap:4px;min-width:0}
 .filters select{width:100%;min-width:0;text-overflow:ellipsis}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
-.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;margin-bottom:16px}
-.fig span{display:block;color:var(--ink2);font-size:13px}
-.fig b{font-size:24px;font-weight:600;line-height:1.2}
-.fig.hero{margin-right:auto}.fig.hero b{font-size:48px;line-height:1.1}
-.fig small{font-size:15px;font-weight:400;color:var(--ink2)}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.fig{border-radius:12px;padding:14px 16px;min-width:0}
+.fig span{display:block;font-size:13px}.fig b{font-size:24px;font-weight:600;line-height:1.25}
+.fig small{font-size:14px;font-weight:400}
+.fig.hero{background:var(--band);color:#fff;grid-column:span 2}.fig.hero b{font-size:48px;line-height:1.1}
+.g{background:var(--gBg);color:var(--gInk)}.b{background:var(--bBg);color:var(--bInk)}.o{background:var(--oBg);color:var(--oInk)}.p{background:var(--vBg);color:var(--vInk)}
+.top .sub{grid-column:1/-1}
+#months{--bar:var(--month)}#dists{--bar:var(--dist)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 .cols{display:flex;align-items:stretch;gap:2px;height:250px;margin-top:16px}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:6px}
@@ -49,14 +58,21 @@ button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:d
 .row .v{font-size:13px;white-space:nowrap}
 .scroll{overflow-x:auto;margin:12px -18px -18px;padding:0 18px 18px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{font-weight:500;font-size:13px;color:var(--ink2);text-align:right;border-bottom:1px solid var(--axis);padding:8px;white-space:nowrap}
-td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
-th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0}
-td:first-child{min-width:230px}
+th{font-weight:600;font-size:13px;color:#fff;background:var(--headA);text-align:right;padding:10px 12px;white-space:nowrap}
+#matrix th{background:var(--headB)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+#matrix td:first-child{min-width:230px}
+tbody tr:nth-child(even){background:var(--zebra)}tbody tr:hover{background:var(--hover)}
+#headTable th:nth-child(2),#headTable td:nth-child(2){text-align:left;white-space:normal}
+#headTable td:first-child{white-space:nowrap;width:1%}
+#headTable tbody td:nth-child(-n+2){font-weight:700}
+.pill{display:inline-block;border-radius:6px;padding:2px 8px}
 .code{display:block;font-size:12px;color:var(--ink2)}
-tfoot td{font-weight:600;border-bottom:0}
+tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)}
+#matrix tfoot td{background:var(--bBg);color:var(--bInk)}
 .meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-right:8px;vertical-align:middle}
-.meter i{display:block;height:100%;background:var(--bar)}
+.meter i{display:block;height:100%;background:var(--used)}
 .over .meter i{background:var(--bad)}.over .flag{display:block;color:var(--bad);font-size:12px}
 .matrix{margin-top:16px}
 .msg{padding:48px 18px;text-align:center;color:var(--ink2)}
@@ -66,25 +82,19 @@ tfoot td{font-weight:600;border-bottom:0}
 [hidden]{display:none!important}
 @media (max-width:800px){
  .two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}
- .fig.hero{width:100%}.fig.hero b{font-size:40px}.fig b{font-size:20px}
+ .top{grid-template-columns:1fr 1fr}.fig.hero{grid-column:1/-1}.fig.hero b{font-size:40px}.fig b{font-size:20px}
+ td,th{padding:9px 8px}
  .cols{height:210px}.col .v,.col .n{font-size:11px}
- #heads thead{display:none}
- #heads table,#heads tbody,#heads tfoot{display:block}
- #heads tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
- #heads td{border:0;padding:0;text-align:left;white-space:normal}
- #heads td:first-child{grid-column:1/-1}
- #heads td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--ink2);font-weight:400}
- .meter{width:60px}
 }
 @media print{.filters,button{display:none}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
-<main>
-  <header>
+<header><div class="bar">
     <div><h1 id="title">Expenditure Dashboard</h1><p class="sub">All amounts in ₹ lakh</p></div>
     <div class="status"><span id="updated" role="status"></span><button id="refresh">Refresh</button></div>
-  </header>
+</div></header>
+<main>
   <div id="warn" class="card warn" role="alert" hidden></div>
   <div id="msg" class="card msg">Loading data…</div>
   <div id="app" hidden>
@@ -95,12 +105,13 @@ tfoot td{font-weight:600;border-bottom:0}
       <label>Month<select id="fMonth"></select></label>
       <button id="reset">Clear</button>
     </div>
-    <section class="card top" id="figs" aria-label="Summary"></section>
+    <section class="top" id="figs" aria-label="Summary"></section>
     <div class="two">
       <section class="card"><h2>Month-wise expenditure</h2><p class="sub" id="mSub"></p><div class="cols" id="months"></div></section>
       <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
     </div>
     <section class="card" id="heads"><h2>Head-wise expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
+    <section class="card matrix" id="budget" hidden><h2>Budget and balance</h2><p class="sub">Whole state, full year budget</p><div class="scroll" id="budgetTable"></div></section>
     <section class="card matrix"><h2>Head and district detail</h2><p class="sub" id="xSub"></p><div class="scroll" id="matrix" tabindex="0" aria-label="Head and district detail table"></div></section>
   </div>
 </main>
@@ -149,14 +160,13 @@ function render(){
   // Budget is for the whole state and year, so it is compared only with full totals
   const full=d===null&&m===null, bh=heads.filter(h=>h.budget);
   const budget=sum(bh.map(h=>h.budget)), used=sum(bh.map(h=>spent(h,null,null)));
-  let figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
+  let note='',figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
   if(full&&budget){
-    figs+=`<div class="fig"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
-    <div class="fig"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b></div>
-    <div class="fig"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
-    if(bh.length<heads.length)figs+=`<p class="sub" style="width:100%">Budget figures cover the ${bh.length} of ${heads.length} heads that have a budget; ₹${lakh(used)} lakh was spent on them.</p>`;
-  }else if(budget)figs+=`<p class="sub">Budget is set for the whole state and year. Clear the district and month filters to see it.</p>`;
-  $('figs').innerHTML=figs;
+    figs+=`<div class="fig b"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
+    <div class="fig g"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b></div>
+    <div class="fig p"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
+    if(bh.length<heads.length)note=`<p class="sub">Budget figures cover the ${bh.length} of ${heads.length} heads that have a budget; ₹${lakh(used)} lakh was spent on them.</p>`;
+  }else if(budget)note=`<p class="sub">Budget is set for the whole state and year. Clear the district and month filters to see it.</p>`;
 
   const mv=months.map((x,i)=>sum(heads.map(h=>spent(h,d,i)))), mx=Math.max(...mv,1);
   $('mSub').textContent=where;
@@ -166,16 +176,25 @@ function render(){
   $('dSub').textContent=when;
   $('dists').innerHTML=dv.map(([x,v,i])=>`<div class="row${d!==null&&d!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(v))}"><span class="n">${esc(x)}</span><span class="t"><i style="width:${Math.max(0,v/dx*100)}%"></i><span class="v">${short(v)}</span></span></div>`).join('');
 
-  const showB=full&&budget>0, name=h=>`${esc(h.name)}<span class="code">${esc(h.component)}${h.code&&h.code!==h.name?' · '+esc(h.code):''}</span>`;
+  const tile=(c,t,n,v)=>`<div class="fig ${c}"><span>${t}</span><b>${esc(n)}</b><span>₹${lakh(v)} lakh</span></div>`;
+  if(total>0&&m===null){const k=mv.indexOf(Math.max(...mv));figs+=tile('b','Highest month',months[k],mv[k])}
+  if(total>0&&d===null)figs+=tile('o','Highest district',dv[0][0],dv[0][1]);
+  figs+=`<div class="fig p"><span>Heads shown</span><b>${heads.length}</b><span>of ${D.heads.length} selected</span></div>`;
+  $('figs').innerHTML=figs+note;
+
+  const showB=full&&budget>0,name=h=>`${esc(h.name)}<span class="code">${esc(h.component)}${h.code&&h.code!==h.name?' · '+esc(h.code):''}</span>`;
   $('hSub').textContent=where+', '+when;
-  $('headTable').innerHTML='<table><thead><tr><th>Head</th><th>Expenditure</th>'+(showB?'<th>Budget</th><th>Used</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
-   heads.map(h=>{const s=spent(h,d,m);let c='';
-    if(showB){
-      if(h.budget){const p=s/h.budget*100,o=p>100;
-        c=`<td data-l="Budget">${lakh(h.budget)}</td><td data-l="Used" class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td data-l="Balance">${lakh(h.budget-s)}</td>`;
-      }else c='<td data-l="Budget" class="muted">Not set</td><td></td><td></td>';}
-    return `<tr><td>${name(h)}</td><td data-l="Expenditure">${lakh(s)}</td>${c}</tr>`}).join('')+
-   `</tbody><tfoot><tr><td>Total</td><td data-l="Expenditure">${lakh(total)}</td>${showB?`<td data-l="Budget">${lakh(budget)}</td><td data-l="Used">${fmt(used/budget*100,1)}%</td><td data-l="Balance">${lakh(budget-used)}</td>`:''}</tr></tfoot></table>`;
+  const tone=h=>['g','o','b','p'][comps.indexOf(h.component)%4];
+  const code=h=>`<span class="pill ${tone(h)}" title="${esc(h.component)}">${esc(h.code||h.component)}</span>`;
+  $('headTable').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th><th>Expenditure</th></tr></thead><tbody>'+
+   heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td><td>${lakh(spent(h,d,m))}</td></tr>`).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(total)}</td></tr></tfoot></table>`;
+
+  $('budget').hidden=!showB;
+  $('budgetTable').innerHTML=!showB?'':'<table><thead><tr><th>Head</th><th>Budget</th><th>Used</th><th>Balance</th></tr></thead><tbody>'+
+   bh.map(h=>{const s=spent(h,null,null),p=s/h.budget*100,o=p>100;
+    return `<tr><td>${name(h)}</td><td>${lakh(h.budget)}</td><td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td>${lakh(h.budget-s)}</td></tr>`}).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td>${lakh(budget)}</td><td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td></tr></tfoot></table>`;
 
   const ds=D.districts.map((x,i)=>i).filter(i=>d===null||d===i);
   $('xSub').textContent=when;
