@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Expenditure Dashboard</title>
+<script>
+  // Apps Script Web app-er link ta ei duto " " chinher majhe boshan:
+  const API_URL = "PASTE_WEB_APP_URL_HERE";
+</script>
+<style>
+:root{color-scheme:light;--page:#f5f7f5;--card:#fff;--ink:#191919;--ink2:#5c635d;--line:#e3e7e3;--axis:#c2c7c2;--bar:#008a17;--track:#d7ebda;--bad:#c52f30;--hover:#f0f5f1}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0f0d;--card:#191919;--ink:#efefef;--ink2:#a3a8a3;--line:#303330;--axis:#4a4e4a;--bar:#0aac23;--track:#1d3a22;--bad:#f07576;--hover:#222622}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0}
+.sub{color:var(--ink2);font-size:13px;margin:2px 0 0}
+.status{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;min-height:40px;padding:0 12px}
+button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
+.filters label{font-size:13px;color:var(--ink2);display:grid;gap:4px;min-width:0}
+.filters select{width:100%;min-width:0;text-overflow:ellipsis}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;margin-bottom:16px}
+.fig span{display:block;color:var(--ink2);font-size:13px}
+.fig b{font-size:24px;font-weight:600;line-height:1.2}
+.fig.hero{margin-right:auto}.fig.hero b{font-size:48px;line-height:1.1}
+.fig small{font-size:15px;font-weight:400;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.cols{display:flex;align-items:stretch;gap:2px;height:250px;margin-top:16px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:6px}
+.col .area{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--axis)}
+.col i{display:block;width:min(24px,70%);background:var(--bar);border-radius:4px 4px 0 0}
+.col .v{font-size:12px;color:var(--ink);padding-bottom:3px;white-space:nowrap}
+.col .n{font-size:12px;color:var(--ink2);padding-top:5px;white-space:nowrap}
+.col:hover,.row:hover{background:var(--hover)}
+.dim i{opacity:.3}
+.rows{margin-top:12px}
+.row{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px;min-height:28px;border-radius:6px}
+.row .n{font-size:13px;color:var(--ink2)}
+.row .t{display:flex;align-items:center;gap:6px;border-left:1px solid var(--axis);height:100%;padding-right:64px}
+.row i{display:block;height:16px;background:var(--bar);border-radius:0 4px 4px 0;flex:none}
+.row .v{font-size:13px;white-space:nowrap}
+.scroll{overflow-x:auto;margin:12px -18px -18px;padding:0 18px 18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;font-size:13px;color:var(--ink2);text-align:right;border-bottom:1px solid var(--axis);padding:8px;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;white-space:normal;padding-left:0}
+td:first-child{min-width:230px}
+.code{display:block;font-size:12px;color:var(--ink2)}
+tfoot td{font-weight:600;border-bottom:0}
+.meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-right:8px;vertical-align:middle}
+.meter i{display:block;height:100%;background:var(--bar)}
+.over .meter i{background:var(--bad)}.over .flag{display:block;color:var(--bad);font-size:12px}
+.matrix{margin-top:16px}
+.msg{padding:48px 18px;text-align:center;color:var(--ink2)}
+.warn{border-left:4px solid var(--bad);margin-bottom:16px;padding:10px 14px}
+.muted{color:var(--ink2)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);padding:7px 10px;border-radius:8px;font-size:13px;max-width:260px}
+[hidden]{display:none!important}
+@media (max-width:800px){
+ .two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}
+ .fig.hero{width:100%}.fig.hero b{font-size:40px}.fig b{font-size:20px}
+ .cols{height:210px}.col .v,.col .n{font-size:11px}
+ #heads thead{display:none}
+ #heads table,#heads tbody,#heads tfoot{display:block}
+ #heads tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ #heads td{border:0;padding:0;text-align:left;white-space:normal}
+ #heads td:first-child{grid-column:1/-1}
+ #heads td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--ink2);font-weight:400}
+ .meter{width:60px}
+}
+@media print{.filters,button{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 id="title">Expenditure Dashboard</h1><p class="sub">All amounts in ₹ lakh</p></div>
+    <div class="status"><span id="updated" role="status"></span><button id="refresh">Refresh</button></div>
+  </header>
+  <div id="warn" class="card warn" role="alert" hidden></div>
+  <div id="msg" class="card msg">Loading data…</div>
+  <div id="app" hidden>
+    <div class="filters">
+      <label>Component<select id="fComp"></select></label>
+      <label class="wide">Head<select id="fHead"></select></label>
+      <label>District<select id="fDist"></select></label>
+      <label>Month<select id="fMonth"></select></label>
+      <button id="reset">Clear</button>
+    </div>
+    <section class="card top" id="figs" aria-label="Summary"></section>
+    <div class="two">
+      <section class="card"><h2>Month-wise expenditure</h2><p class="sub" id="mSub"></p><div class="cols" id="months"></div></section>
+      <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
+    </div>
+    <section class="card" id="heads"><h2>Head-wise expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
+    <section class="card matrix"><h2>Head and district detail</h2><p class="sub" id="xSub"></p><div class="scroll" id="matrix" tabindex="0" aria-label="Head and district detail table"></div></section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id), REFRESH=5*60*1000;
+const F={comp:'',head:'',dist:'',month:''};
+let D=null,lastTry=0,busy=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(n,d)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lakh=r=>fmt(r/1e5,2);
+const short=r=>{const l=r/1e5;return l===0?'0':l>=100?fmt(l,0):fmt(l,1)};
+const rupee=r=>'₹'+fmt(Math.round(r),0);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const hid=h=>h.component+'|'+h.code+'|'+h.name;
+
+// d, m: index, or null for all
+function spent(h,d,m){
+  return sum(h.data.map((row,i)=>d!==null&&d!==i?0:m!==null?row[m]:sum(row)));
+}
+function options(el,first,list,val){
+  el.innerHTML='<option value="">'+first+'</option>'+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  el.value=val; return el.value===val;
+}
+function render(){
+  $('title').textContent=document.title=D.title;
+  $('msg').hidden=D.heads.length>0; $('app').hidden=!D.heads.length;
+  if(!D.heads.length){$('msg').textContent='No expenditure heads have been selected for display yet.';return}
+
+  // months up to the last one that has any spending
+  let last=0; D.months.forEach((m,i)=>{if(D.heads.some(h=>h.data.some(r=>r[i])))last=i});
+  const months=D.months.slice(0,last+1);
+  const comps=[...new Set(D.heads.map(h=>h.component))];
+  if(!options($('fComp'),'All components',comps.map(c=>[c,c]),F.comp))F.comp=$('fComp').value='';
+  const inComp=D.heads.filter(h=>!F.comp||h.component===F.comp);
+  if(!options($('fHead'),'All heads',inComp.map(h=>[hid(h),(h.code&&h.code!==h.name?h.code+'  ':'')+h.name]),F.head))F.head=$('fHead').value='';
+  if(!options($('fDist'),'All districts',D.districts.map(d=>[d,d]),F.dist))F.dist=$('fDist').value='';
+  if(!options($('fMonth'),'All months',months.map(m=>[m,m]),F.month))F.month=$('fMonth').value='';
+
+  const heads=inComp.filter(h=>!F.head||hid(h)===F.head);
+  const d=F.dist?D.districts.indexOf(F.dist):null, m=F.month?D.months.indexOf(F.month):null;
+  const total=sum(heads.map(h=>spent(h,d,m)));
+  const where=F.dist||'All districts', when=F.month||(months.length>1?months[0]+' to '+months[months.length-1]:months[0]);
+
+  // Budget is for the whole state and year, so it is compared only with full totals
+  const full=d===null&&m===null, bh=heads.filter(h=>h.budget);
+  const budget=sum(bh.map(h=>h.budget)), used=sum(bh.map(h=>spent(h,null,null)));
+  let figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
+  if(full&&budget){
+    figs+=`<div class="fig"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
+    <div class="fig"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b></div>
+    <div class="fig"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
+    if(bh.length<heads.length)figs+=`<p class="sub" style="width:100%">Budget figures cover the ${bh.length} of ${heads.length} heads that have a budget; ₹${lakh(used)} lakh was spent on them.</p>`;
+  }else if(budget)figs+=`<p class="sub">Budget is set for the whole state and year. Clear the district and month filters to see it.</p>`;
+  $('figs').innerHTML=figs;
+
+  const mv=months.map((x,i)=>sum(heads.map(h=>spent(h,d,i)))), mx=Math.max(...mv,1);
+  $('mSub').textContent=where;
+  $('months').innerHTML=months.map((x,i)=>`<div class="col${m!==null&&m!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(mv[i]))}"><div class="area"><span class="v">${short(mv[i])}</span><i style="height:${Math.max(0,mv[i]/mx*86)}%"></i></div><span class="n">${esc(x.slice(0,3))}</span></div>`).join('');
+
+  const dv=D.districts.map((x,i)=>[x,sum(heads.map(h=>spent(h,i,m))),i]).sort((a,b)=>b[1]-a[1]), dx=Math.max(...dv.map(x=>x[1]),1);
+  $('dSub').textContent=when;
+  $('dists').innerHTML=dv.map(([x,v,i])=>`<div class="row${d!==null&&d!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(v))}"><span class="n">${esc(x)}</span><span class="t"><i style="width:${Math.max(0,v/dx*100)}%"></i><span class="v">${short(v)}</span></span></div>`).join('');
+
+  const showB=full&&budget>0, name=h=>`${esc(h.name)}<span class="code">${esc(h.component)}${h.code&&h.code!==h.name?' · '+esc(h.code):''}</span>`;
+  $('hSub').textContent=where+', '+when;
+  $('headTable').innerHTML='<table><thead><tr><th>Head</th><th>Expenditure</th>'+(showB?'<th>Budget</th><th>Used</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
+   heads.map(h=>{const s=spent(h,d,m);let c='';
+    if(showB){
+      if(h.budget){const p=s/h.budget*100,o=p>100;
+        c=`<td data-l="Budget">${lakh(h.budget)}</td><td data-l="Used" class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td data-l="Balance">${lakh(h.budget-s)}</td>`;
+      }else c='<td data-l="Budget" class="muted">Not set</td><td></td><td></td>';}
+    return `<tr><td>${name(h)}</td><td data-l="Expenditure">${lakh(s)}</td>${c}</tr>`}).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td data-l="Expenditure">${lakh(total)}</td>${showB?`<td data-l="Budget">${lakh(budget)}</td><td data-l="Used">${fmt(used/budget*100,1)}%</td><td data-l="Balance">${lakh(budget-used)}</td>`:''}</tr></tfoot></table>`;
+
+  const ds=D.districts.map((x,i)=>i).filter(i=>d===null||d===i);
+  $('xSub').textContent=when;
+  $('matrix').innerHTML='<table><thead><tr><th>Head</th>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(ds.length>1?'<th>Total</th>':'')+'</tr></thead><tbody>'+
+   heads.map(h=>`<tr><td>${name(h)}</td>${ds.map(i=>`<td>${lakh(spent(h,i,m))}</td>`).join('')}${ds.length>1?`<td><b>${lakh(spent(h,null,m))}</b></td>`:''}</tr>`).join('')+
+   `</tbody><tfoot><tr><td>Total</td>${ds.map(i=>`<td>${lakh(sum(heads.map(h=>spent(h,i,m))))}</td>`).join('')}${ds.length>1?`<td>${lakh(total)}</td>`:''}</tr></tfoot></table>`;
+}
+async function load(){
+  if(busy)return;
+  if(!/^https:\/\//.test(API_URL)){$('msg').textContent='Setup pending: add the Apps Script web app link to API_URL near the top of index.html.';$('refresh').disabled=true;return}
+  busy=true;lastTry=Date.now();$('refresh').disabled=true;$('refresh').textContent='Refreshing…';
+  try{
+    const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'t='+Date.now());
+    const j=await r.json();
+    if(j.error)throw new Error(j.error);
+    D=j;$('warn').hidden=true;
+    $('updated').textContent='Last updated '+new Date(j.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    render();
+  }catch(e){
+    console.error(e);
+    if(D){$('warn').textContent='Could not get new data. The figures below are from the last update. It will try again in 5 minutes.';$('warn').hidden=false}
+    else $('msg').textContent='The data could not be loaded. Check your internet connection and press Refresh.';
+  }
+  busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
+}
+[['fComp','comp'],['fHead','head'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
+$('reset').onclick=()=>{F.comp=F.head=F.dist=F.month='';render()};
+$('refresh').onclick=load;
+setInterval(()=>{if(!document.hidden)load()},REFRESH);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>REFRESH)load()});
+const tip=$('tip');
+function show(el,x,y){tip.textContent=el.dataset.tip;tip.hidden=false;
+  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x+12))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-10)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');t?show(t,e.clientX,e.clientY):tip.hidden=true});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const b=t.getBoundingClientRect();show(t,b.left,b.top+20)}else tip.hidden=true});
+load();
+})();
+</script>
+</body>
+</html>
