@@ -60,20 +60,23 @@ button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:d
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-weight:600;font-size:13px;color:#fff;background:var(--headA);text-align:right;padding:10px 12px;white-space:nowrap}
 #matrix th{background:var(--headB)}
+#matrix th.grp{text-align:center;border-bottom:1px solid rgba(255,255,255,.35);border-left:1px solid rgba(255,255,255,.35)}
+#matrix th[rowspan]{vertical-align:middle}
+#matrix thead tr+tr th:first-child{text-align:right}
 td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
 th:first-child,td:first-child{text-align:left;white-space:normal}
-#matrix th:nth-child(2),#matrix td:nth-child(2),#budgetTable th:nth-child(2),#budgetTable td:nth-child(2){text-align:left;white-space:normal;min-width:190px}
+#matrix thead tr:first-child th:nth-child(2),#matrix td:nth-child(2){text-align:left;white-space:normal;min-width:190px}
 .scroll td:first-child{white-space:nowrap;width:1%}
 tbody tr{background:var(--card)}
-#matrix td:first-child,#matrix th:first-child{position:sticky;left:0;z-index:1}#matrix tbody td:first-child{background:inherit}
+#matrix td:first-child,#matrix thead tr:first-child th:first-child{position:sticky;left:0;z-index:1}#matrix tbody td:first-child{background:inherit}
 #matrix th,#matrix td{padding-left:8px;padding-right:8px}
-#matrix td small{display:block;font-size:12px;color:var(--ink2);font-weight:400}#matrix tfoot small{color:inherit}
-#matrix td.hi{color:var(--bad);font-weight:600}
+#matrix td small{display:block;font-size:12px;color:var(--ink2);font-weight:700}#matrix tfoot small{color:inherit}
+td.hi{color:var(--bad)}
 .head2{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--headB);border-color:var(--headB);color:#fff}
 tbody tr:nth-child(even){background:var(--zebra)}tbody tr:hover{background:var(--hover)}
-#headTable th:nth-child(2),#headTable td:nth-child(2){text-align:left;white-space:normal}
-.scroll tbody td:nth-child(-n+2){font-weight:700}
+#headTable th:nth-child(2),#headTable td:nth-child(2){text-align:left;white-space:normal;min-width:170px}
+.scroll td,.scroll th{font-weight:700}
 .pill{display:inline-block;border-radius:6px;padding:2px 8px}
 tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)}
 #matrix tfoot td{background:var(--bBg);color:var(--bInk)}
@@ -116,9 +119,8 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
       <section class="card"><h2>Month-wise expenditure</h2><p class="sub" id="mSub"></p><div class="cols" id="months"></div></section>
       <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
     </div>
-    <section class="card" id="heads"><h2>Head-wise expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
-    <section class="card matrix" id="budget" hidden><h2>Budget and balance</h2><p class="sub" id="bSub"></p><div class="scroll" id="budgetTable"></div></section>
-    <section class="card matrix"><div class="head2"><div><h2>Head and district detail</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="both">Expenditure and budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and district detail table"></div></section>
+    <section class="card" id="heads"><h2>Head-wise budget and expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
+    <section class="card matrix"><div class="head2"><div><h2>Head and District &amp; SMMU wise expenditure details</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="exp">Expenditure</button><button data-v="both">With budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and District and SMMU wise expenditure table"></div></section>
   </div>
 </main>
 <div id="tip" hidden></div>
@@ -126,7 +128,7 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
 (function(){
 const $=id=>document.getElementById(id), REFRESH=5*60*1000;
 const F={comp:'',head:'',dist:'',month:''};
-let D=null,view='both',lastTry=0,busy=false;
+let D=null,view='exp',lastTry=0,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,d)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const lakh=r=>fmt(r/1e5,2);
@@ -192,33 +194,30 @@ function render(){
   $('figs').innerHTML=figs+note;
 
   const showB=full&&budget>0;
-  $('hSub').textContent=where+', '+when;
+  $('hSub').textContent=where+', '+when+(showB?'. Budget is for the full year':'');
   const tone=h=>['g','o','b','p'][comps.indexOf(h.component)%4];
   const code=h=>`<span class="pill ${tone(h)}" title="${esc(h.component)}">${esc(h.code||h.component)}</span>`;
-  $('headTable').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th><th>Expenditure</th></tr></thead><tbody>'+
-   heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td><td>${lakh(spent(h,d,m))}</td></tr>`).join('')+
-   `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(total)}</td></tr></tfoot></table>`;
-
-  $('budget').hidden=!showB;$('bSub').textContent=where+', full year budget';
-  $('budgetTable').innerHTML=!showB?'':'<table><thead><tr><th>Code</th><th>Head name</th><th>Budget</th><th>Used</th><th>Balance</th></tr></thead><tbody>'+
-   bh.map(h=>{const s=spent(h,d,null),b=bud(h,d),p=s/b*100,o=p>100;
-    return `<tr><td>${code(h)}</td><td>${esc(h.name)}</td><td>${lakh(b)}</td><td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td>${lakh(b-s)}</td></tr>`}).join('')+
-   `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(budget)}</td><td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td></tr></tfoot></table>`;
+  $('headTable').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th>'+(showB?'<th>Budget</th>':'')+'<th>Expenditure</th>'+(showB?'<th>Used %</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
+   heads.map(h=>{const s=spent(h,d,m),b=bud(h,d),p=b?s/b*100:0,o=p>100;
+    const more=!showB?'':!b?`<td class="${s?'hi':''}">${s?'No budget':'–'}</td><td>–</td>`:
+     `<td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td class="${b-s<0?'hi':''}">${lakh(b-s)}</td>`;
+    return `<tr><td>${code(h)}</td><td>${esc(h.name)}</td>${showB?`<td>${b?lakh(b):'–'}</td>`:''}<td>${lakh(s)}</td>${more}</tr>`}).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td></td>${showB?`<td>${lakh(budget)}</td>`:''}<td>${lakh(total)}</td>${showB?`<td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td>`:''}</tr></tfoot></table>`;
 
   const ds=D.districts.map((x,i)=>i).filter(i=>d===null||d===i);
-  const split=full&&heads.some(h=>h.budgetBy), v=split?view:'both';
+  const split=full&&heads.some(h=>h.budgetBy), v=split?view:'exp';
   $('view').hidden=!split;
   $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
-  $('xSub').textContent=when+(!split?'':v==='both'?'. Small figure: full year budget':v==='used'?'. Expenditure as % of full year budget':'. Full year budget minus expenditure');
+  $('xSub').textContent=when+(v==='exp'?'':v==='both'?'. Small figure: full year budget':v==='used'?'. Expenditure as % of full year budget':'. Full year budget minus expenditure');
   const cell=(s,b)=>{
-    if(!split)return `<td>${lakh(s)}</td>`;
+    if(v==='exp')return `<td>${lakh(s)}</td>`;
     if(v==='both')return `<td>${lakh(s)}<small>${lakh(b)}</small></td>`;
     if(v==='bal')return `<td class="${b-s<0?'hi':''}">${lakh(b-s)}</td>`;
     if(!b)return s?'<td class="hi">No budget</td>':'<td>–</td>';
     const p=s/b*100;
     return p>100?`<td class="hi">${fmt(p,0)}%</td>`:`<td style="background:color-mix(in srgb,var(--month) ${Math.max(0,p*.45).toFixed(0)}%,transparent)">${fmt(p,1)}%</td>`};
   const many=ds.length>1;
-  $('matrix').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(many?'<th>Total</th>':'')+'</tr></thead><tbody>'+
+  $('matrix').innerHTML='<table><thead><tr><th rowspan="2">Code</th><th rowspan="2">Head name</th><th class="grp" colspan="'+(ds.length+(many?1:0))+'">'+{exp:'Expenditure',both:'Expenditure and budget',used:'Budget used %',bal:'Balance'}[v]+'</th></tr><tr>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(many?'<th>Total</th>':'')+'</tr></thead><tbody>'+
    heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td>${ds.map(i=>cell(spent(h,i,m),bud(h,i))).join('')}${many?cell(spent(h,null,m),bud(h,null)):''}</tr>`).join('')+
    `</tbody><tfoot><tr><td>Total</td><td></td>${ds.map(i=>cell(sum(heads.map(h=>spent(h,i,m))),sum(heads.map(h=>bud(h,i))))).join('')}${many?cell(total,sum(heads.map(h=>bud(h,null)))):''}</tr></tfoot></table>`;
 }
