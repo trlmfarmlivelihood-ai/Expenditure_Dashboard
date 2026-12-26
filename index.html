@@ -30,8 +30,22 @@ button,select{font:inherit;color:var(--ink);background:var(--card);border:1px so
 button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--month);outline-offset:2px}
 .filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
-.filters label{font-size:13px;color:var(--ink2);display:grid;gap:4px;min-width:0}
+.filters label,.pick{font-size:13px;color:var(--ink2);display:grid;gap:4px;min-width:0}
 .filters select{width:100%;min-width:0;text-overflow:ellipsis}
+.pick{position:relative}
+#hBtn{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:32px;position:relative}
+#hBtn::after{content:"";position:absolute;right:14px;top:14px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pop{position:absolute;top:100%;left:0;z-index:5;margin-top:4px;width:max(100%,min(620px,calc(100vw - 32px)));max-height:380px;overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--axis);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px}
+.filters .pop label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:6px;font-size:14px;color:var(--ink);cursor:pointer}
+.pop label:hover{background:var(--hover)}.pop input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--headA)}.pop b{white-space:nowrap}
+.pop .all{border-bottom:1px solid var(--line);border-radius:0;font-weight:700}
+.dbar{position:relative;height:16px;min-width:150px;border-bottom:0}
+.dbar i{position:absolute;left:0;top:0;height:16px;border-radius:0 4px 4px 0;background:var(--oBg)}.dbar i+i{background:var(--dist);top:4px;height:8px}
+#dbTable th:nth-child(2),#dbTable td:nth-child(2){text-align:left;width:40%}#dbTable th{background:#a34410}#dbTable tfoot td{background:var(--oBg);color:var(--oInk)}
+#dbTable th button{all:unset;cursor:pointer;font-weight:700;white-space:nowrap}#dbTable th button:hover{text-decoration:underline}#dbTable th button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#dir button[aria-pressed=true]{background:#a34410;border-color:#a34410}
+#dbTable tr.dim td{opacity:.45}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--oBg);border:1px solid var(--axis);vertical-align:-1px;margin:0 4px 0 10px}.key.e{background:var(--dist);border-color:var(--dist)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
 .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
 .fig{border-radius:12px;padding:14px 16px;min-width:0}
@@ -109,7 +123,8 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
   <div id="app" hidden>
     <div class="filters">
       <label>Component<select id="fComp"></select></label>
-      <label class="wide">Head<select id="fHead"></select></label>
+      <div class="wide pick"><span id="hLab">Head (select one or more)</span><button id="hBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-labelledby="hLab hBtn"></button>
+        <div id="hPop" class="pop" role="group" aria-labelledby="hLab" hidden></div></div>
       <label>District<select id="fDist"></select></label>
       <label>Month<select id="fMonth"></select></label>
       <button id="reset">Clear</button>
@@ -119,6 +134,7 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
       <section class="card"><h2>Month-wise expenditure</h2><p class="sub" id="mSub"></p><div class="cols" id="months"></div></section>
       <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
     </div>
+    <section class="card" id="distBudget" style="margin-bottom:16px" hidden><div class="head2"><div><h2>District &amp; SMMU wise budget and expenditure</h2><p class="sub"><span id="dbSub"></span><span class="key"></span>Budget<span class="key e"></span>Expenditure</p></div><div class="seg" id="dir" role="group" aria-label="Order"><button data-d="-1">Top to bottom ↓</button><button data-d="1">Bottom to top ↑</button></div></div><div class="scroll" id="dbTable"></div></section>
     <section class="card" id="heads"><h2>Head-wise budget and expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
     <section class="card matrix"><div class="head2"><div><h2>Head and District &amp; SMMU wise expenditure details</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="exp">Expenditure</button><button data-v="both">With budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and District and SMMU wise expenditure table"></div></section>
   </div>
@@ -127,8 +143,8 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
 <script>
 (function(){
 const $=id=>document.getElementById(id), REFRESH=5*60*1000;
-const F={comp:'',head:'',dist:'',month:''};
-let D=null,view='exp',lastTry=0,busy=false;
+const F={comp:'',head:new Set(),dist:'',month:''};
+let D=null,view='exp',sortBy='p',sortDir=-1,lastTry=0,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,d)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const lakh=r=>fmt(r/1e5,2);
@@ -147,6 +163,20 @@ function options(el,first,list,val){
   el.innerHTML='<option value="">'+first+'</option>'+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
   el.value=val; return el.value===val;
 }
+let listed='';
+function heads0(list){
+  const ids=list.map(hid);
+  F.head.forEach(x=>{if(!ids.includes(x))F.head.delete(x)});
+  if(F.head.size===ids.length)F.head.clear();        // every head ticked = all heads
+  if(listed!==ids.join('\n')){
+    listed=ids.join('\n');
+    $('hPop').innerHTML='<label class="all"><input type="checkbox" value="">All heads</label>'+
+      list.map(h=>`<label><input type="checkbox" value="${esc(hid(h))}"><span>${h.code&&h.code!==h.name?`<b>${esc(h.code)}</b> `:''}${esc(h.name)}</span></label>`).join('');
+  }
+  $('hPop').querySelectorAll('input').forEach(x=>x.checked=x.value?F.head.has(x.value):!F.head.size);
+  const one=F.head.size===1&&list.find(h=>F.head.has(hid(h)));
+  $('hBtn').textContent=one?(one.code+' '+one.name).trim():F.head.size?F.head.size+' heads selected':'All heads';
+}
 function render(){
   $('title').textContent=document.title=D.title;
   $('msg').hidden=D.heads.length>0; $('app').hidden=!D.heads.length;
@@ -158,17 +188,17 @@ function render(){
   const comps=[...new Set(D.heads.map(h=>h.component))];
   if(!options($('fComp'),'All components',comps.map(c=>[c,c]),F.comp))F.comp=$('fComp').value='';
   const inComp=D.heads.filter(h=>!F.comp||h.component===F.comp);
-  if(!options($('fHead'),'All heads',inComp.map(h=>[hid(h),(h.code&&h.code!==h.name?h.code+'  ':'')+h.name]),F.head))F.head=$('fHead').value='';
+  heads0(inComp);
   if(!options($('fDist'),'All districts',D.districts.map(d=>[d,d]),F.dist))F.dist=$('fDist').value='';
   if(!options($('fMonth'),'All months',months.map(m=>[m,m]),F.month))F.month=$('fMonth').value='';
 
-  const heads=inComp.filter(h=>!F.head||hid(h)===F.head);
+  const heads=inComp.filter(h=>!F.head.size||F.head.has(hid(h)));
   const d=F.dist?D.districts.indexOf(F.dist):null, m=F.month?D.months.indexOf(F.month):null;
   const total=sum(heads.map(h=>spent(h,d,m)));
   const where=F.dist||'All districts', when=F.month||(months.length>1?months[0]+' to '+months[months.length-1]:months[0]);
 
   // Budget is for the full year, so it is compared only when no single month is chosen
-  const full=m===null, bh=heads.filter(h=>bud(h,d)>0);
+  const full=m===null, bh=heads.filter(h=>d===null?h.budget:h.budgetBy);
   const budget=sum(bh.map(h=>bud(h,d))), used=sum(bh.map(h=>spent(h,d,null)));
   let note='',figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
   if(full&&budget){
@@ -195,11 +225,27 @@ function render(){
 
   const showB=full&&budget>0;
   $('hSub').textContent=where+', '+when+(showB?'. Budget is for the full year':'');
+  const sb=heads.filter(h=>h.budgetBy), showD=full&&sb.length>0&&sum(sb.map(h=>h.budget))>0;
+  $('distBudget').hidden=!showD;
+  if(showD){
+    const rows=D.districts.map((x,i)=>({x,i,b:sum(sb.map(h=>bud(h,i))),s:sum(sb.map(h=>spent(h,i,null)))}));
+    const pct=r=>r.b?r.s/r.b*100:r.s?Infinity:-1, big=Math.max(...rows.map(r=>Math.max(r.b,r.s)),1);
+    const val={x:r=>r.x,b:r=>r.b,s:r=>r.s,p:pct,l:r=>r.b-r.s}[sortBy];
+    rows.sort((a,b)=>{const p=val(a),q=val(b);return (p<q?-1:p>q?1:0)*sortDir});
+    const label={x:'District / SMMU',b:'Budget',s:'Expenditure',p:'Used %',l:'Balance'};
+    const th=k=>`<th aria-sort="${sortBy!==k?'none':sortDir<0?'descending':'ascending'}"><button data-k="${k}">${label[k]}${sortBy!==k?'':sortDir<0?' ↓':' ↑'}</button></th>`;
+    $('dir').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===sortDir));
+    const tb=sum(rows.map(r=>r.b)), ts=sum(rows.map(r=>r.s));
+    $('dbSub').textContent='All districts and SMMU, '+when+'. Budget is for the full year. Sorted by '+label[sortBy]+(sortBy==='x'?sortDir<0?', Z to A':', A to Z':sortDir<0?', highest first':', lowest first')+(sb.length<heads.length?'. Covers '+sb.length+' of '+heads.length+' heads that have a district budget':'')+'.';
+    $('dbTable').innerHTML='<table><thead><tr>'+th('x')+'<th>Budget and expenditure</th>'+th('b')+th('s')+th('p')+th('l')+'</tr></thead><tbody>'+
+     rows.map(r=>{const p=pct(r);return `<tr class="${d!==null&&d!==r.i?'dim':''}"><td>${esc(r.x)}</td><td><div class="dbar" tabindex="0" data-tip="${esc(r.x+': '+rupee(r.s)+' spent of '+rupee(r.b))}"><i style="width:${r.b/big*100}%"></i><i style="width:${Math.max(0,r.s/big*100)}%"></i></div></td><td>${lakh(r.b)}</td><td>${lakh(r.s)}</td><td class="${p>100?'hi':''}">${p<0?'–':p===Infinity?'No budget':fmt(p,1)+'%'}</td><td class="${r.b-r.s<0?'hi':''}">${lakh(r.b-r.s)}</td></tr>`}).join('')+
+     `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(tb)}</td><td>${lakh(ts)}</td><td>${fmt(ts/tb*100,1)}%</td><td>${lakh(tb-ts)}</td></tr></tfoot></table>`;
+  }
   const tone=h=>['g','o','b','p'][comps.indexOf(h.component)%4];
   const code=h=>`<span class="pill ${tone(h)}" title="${esc(h.component)}">${esc(h.code||h.component)}</span>`;
   $('headTable').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th>'+(showB?'<th>Budget</th>':'')+'<th>Expenditure</th>'+(showB?'<th>Used %</th><th>Balance</th>':'')+'</tr></thead><tbody>'+
    heads.map(h=>{const s=spent(h,d,m),b=bud(h,d),p=b?s/b*100:0,o=p>100;
-    const more=!showB?'':!b?`<td class="${s?'hi':''}">${s?'No budget':'–'}</td><td>–</td>`:
+    const more=!showB?'':!b?`<td class="${s?'hi':''}">${s?'No budget':'–'}</td>${s&&bh.includes(h)?`<td class="hi">${lakh(-s)}</td>`:'<td>–</td>'}`:
      `<td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td class="${b-s<0?'hi':''}">${lakh(b-s)}</td>`;
     return `<tr><td>${code(h)}</td><td>${esc(h.name)}</td>${showB?`<td>${b?lakh(b):'–'}</td>`:''}<td>${lakh(s)}</td>${more}</tr>`}).join('')+
    `</tbody><tfoot><tr><td>Total</td><td></td>${showB?`<td>${lakh(budget)}</td>`:''}<td>${lakh(total)}</td>${showB?`<td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td>`:''}</tr></tfoot></table>`;
@@ -216,10 +262,10 @@ function render(){
     if(!b)return s?'<td class="hi">No budget</td>':'<td>–</td>';
     const p=s/b*100;
     return p>100?`<td class="hi">${fmt(p,0)}%</td>`:`<td style="background:color-mix(in srgb,var(--month) ${Math.max(0,p*.45).toFixed(0)}%,transparent)">${fmt(p,1)}%</td>`};
-  const many=ds.length>1;
+  const many=ds.length>1, tot=v==='used'||v==='bal'?heads.filter(h=>h.budgetBy):heads;
   $('matrix').innerHTML='<table><thead><tr><th rowspan="2">Code</th><th rowspan="2">Head name</th><th class="grp" colspan="'+(ds.length+(many?1:0))+'">'+{exp:'Expenditure',both:'Expenditure and budget',used:'Budget used %',bal:'Balance'}[v]+'</th></tr><tr>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(many?'<th>Total</th>':'')+'</tr></thead><tbody>'+
    heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td>${ds.map(i=>cell(spent(h,i,m),bud(h,i))).join('')}${many?cell(spent(h,null,m),bud(h,null)):''}</tr>`).join('')+
-   `</tbody><tfoot><tr><td>Total</td><td></td>${ds.map(i=>cell(sum(heads.map(h=>spent(h,i,m))),sum(heads.map(h=>bud(h,i))))).join('')}${many?cell(total,sum(heads.map(h=>bud(h,null)))):''}</tr></tfoot></table>`;
+   `</tbody><tfoot><tr><td>Total</td><td></td>${ds.map(i=>cell(sum(tot.map(h=>spent(h,i,m))),sum(tot.map(h=>bud(h,i))))).join('')}${many?cell(sum(tot.map(h=>spent(h,null,m))),sum(tot.map(h=>bud(h,null)))):''}</tr></tfoot></table>`;
 }
 async function load(){
   if(busy)return;
@@ -239,9 +285,18 @@ async function load(){
   }
   busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
 }
-[['fComp','comp'],['fHead','head'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
-$('reset').onclick=()=>{F.comp=F.head=F.dist=F.month='';render()};
+[['fComp','comp'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
+$('reset').onclick=()=>{F.comp=F.dist=F.month='';F.head.clear();render()};
 $('refresh').onclick=load;
+$('dir').onclick=e=>{const b=e.target.closest('button');if(b){sortDir=+b.dataset.d;render()}};
+$('dbTable').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k===sortBy)sortDir=-sortDir;else{sortBy=k;sortDir=k==='x'?1:-1}
+  render();$('dbTable').querySelector(`[data-k="${k}"]`).focus()};
+const pop=o=>{$('hPop').hidden=!o;$('hBtn').setAttribute('aria-expanded',o)};
+$('hBtn').onclick=()=>pop($('hPop').hidden);
+$('hPop').onchange=e=>{const v=e.target.value;if(!v)F.head.clear();else e.target.checked?F.head.add(v):F.head.delete(v);render()};
+document.addEventListener('click',e=>{if(!e.target.closest('.pick'))pop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hPop').hidden){pop(false);$('hBtn').focus()}});
 $('view').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
 setInterval(()=>{if(!document.hidden)load()},REFRESH);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>REFRESH)load()});
