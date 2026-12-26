@@ -18,9 +18,9 @@
 --gBg:#143522;--gInk:#a5e5b8;--bBg:#142f52;--bInk:#b3d3fb;--oBg:#45230f;--oInk:#fbc4a3;--vBg:#2b2452;--vInk:#cfc5fb;--hover:#232a2e;--zebra:#1e2122}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 48px}
 header{background:var(--band);color:#fff}
-.bar{max-width:1180px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.bar{max-width:1280px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 header .sub,header .status{color:#d3ebdd}
 h1{font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
 h2{font-size:16px;margin:0}
@@ -62,13 +62,19 @@ th{font-weight:600;font-size:13px;color:#fff;background:var(--headA);text-align:
 #matrix th{background:var(--headB)}
 td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:top}
 th:first-child,td:first-child{text-align:left;white-space:normal}
-#matrix td:first-child{min-width:230px}
+#matrix th:nth-child(2),#matrix td:nth-child(2),#budgetTable th:nth-child(2),#budgetTable td:nth-child(2){text-align:left;white-space:normal;min-width:190px}
+.scroll td:first-child{white-space:nowrap;width:1%}
+tbody tr{background:var(--card)}
+#matrix td:first-child,#matrix th:first-child{position:sticky;left:0;z-index:1}#matrix tbody td:first-child{background:inherit}
+#matrix th,#matrix td{padding-left:8px;padding-right:8px}
+#matrix td small{display:block;font-size:12px;color:var(--ink2);font-weight:400}#matrix tfoot small{color:inherit}
+#matrix td.hi{color:var(--bad);font-weight:600}
+.head2{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--headB);border-color:var(--headB);color:#fff}
 tbody tr:nth-child(even){background:var(--zebra)}tbody tr:hover{background:var(--hover)}
 #headTable th:nth-child(2),#headTable td:nth-child(2){text-align:left;white-space:normal}
-#headTable td:first-child{white-space:nowrap;width:1%}
-#headTable tbody td:nth-child(-n+2){font-weight:700}
+.scroll tbody td:nth-child(-n+2){font-weight:700}
 .pill{display:inline-block;border-radius:6px;padding:2px 8px}
-.code{display:block;font-size:12px;color:var(--ink2)}
 tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)}
 #matrix tfoot td{background:var(--bBg);color:var(--bInk)}
 .meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-right:8px;vertical-align:middle}
@@ -111,8 +117,8 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
       <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
     </div>
     <section class="card" id="heads"><h2>Head-wise expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
-    <section class="card matrix" id="budget" hidden><h2>Budget and balance</h2><p class="sub">Whole state, full year budget</p><div class="scroll" id="budgetTable"></div></section>
-    <section class="card matrix"><h2>Head and district detail</h2><p class="sub" id="xSub"></p><div class="scroll" id="matrix" tabindex="0" aria-label="Head and district detail table"></div></section>
+    <section class="card matrix" id="budget" hidden><h2>Budget and balance</h2><p class="sub" id="bSub"></p><div class="scroll" id="budgetTable"></div></section>
+    <section class="card matrix"><div class="head2"><div><h2>Head and district detail</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="both">Expenditure and budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and district detail table"></div></section>
   </div>
 </main>
 <div id="tip" hidden></div>
@@ -120,7 +126,7 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
 (function(){
 const $=id=>document.getElementById(id), REFRESH=5*60*1000;
 const F={comp:'',head:'',dist:'',month:''};
-let D=null,lastTry=0,busy=false;
+let D=null,view='both',lastTry=0,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,d)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const lakh=r=>fmt(r/1e5,2);
@@ -133,6 +139,8 @@ const hid=h=>h.component+'|'+h.code+'|'+h.name;
 function spent(h,d,m){
   return sum(h.data.map((row,i)=>d!==null&&d!==i?0:m!==null?row[m]:sum(row)));
 }
+// budget of a head: whole state, or one district when the split is known
+const bud=(h,d)=>d===null?h.budget||0:h.budgetBy?h.budgetBy[d]:0;
 function options(el,first,list,val){
   el.innerHTML='<option value="">'+first+'</option>'+list.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
   el.value=val; return el.value===val;
@@ -157,24 +165,25 @@ function render(){
   const total=sum(heads.map(h=>spent(h,d,m)));
   const where=F.dist||'All districts', when=F.month||(months.length>1?months[0]+' to '+months[months.length-1]:months[0]);
 
-  // Budget is for the whole state and year, so it is compared only with full totals
-  const full=d===null&&m===null, bh=heads.filter(h=>h.budget);
-  const budget=sum(bh.map(h=>h.budget)), used=sum(bh.map(h=>spent(h,null,null)));
+  // Budget is for the full year, so it is compared only when no single month is chosen
+  const full=m===null, bh=heads.filter(h=>bud(h,d)>0);
+  const budget=sum(bh.map(h=>bud(h,d))), used=sum(bh.map(h=>spent(h,d,null)));
   let note='',figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
   if(full&&budget){
     figs+=`<div class="fig b"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
     <div class="fig g"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b></div>
     <div class="fig p"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
     if(bh.length<heads.length)note=`<p class="sub">Budget figures cover the ${bh.length} of ${heads.length} heads that have a budget; ₹${lakh(used)} lakh was spent on them.</p>`;
-  }else if(budget)note=`<p class="sub">Budget is set for the whole state and year. Clear the district and month filters to see it.</p>`;
+  }else if(budget)note=`<p class="sub">Budget is set for the full year. Clear the month filter to see it.</p>`;
 
   const mv=months.map((x,i)=>sum(heads.map(h=>spent(h,d,i)))), mx=Math.max(...mv,1);
   $('mSub').textContent=where;
   $('months').innerHTML=months.map((x,i)=>`<div class="col${m!==null&&m!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(mv[i]))}"><div class="area"><span class="v">${short(mv[i])}</span><i style="height:${Math.max(0,mv[i]/mx*86)}%"></i></div><span class="n">${esc(x.slice(0,3))}</span></div>`).join('');
 
   const dv=D.districts.map((x,i)=>[x,sum(heads.map(h=>spent(h,i,m))),i]).sort((a,b)=>b[1]-a[1]), dx=Math.max(...dv.map(x=>x[1]),1);
+  const dTip=(i,v)=>{const b=sum(heads.map(h=>bud(h,i)));return full&&b?'. Budget '+rupee(b)+', '+fmt(v/b*100,1)+'% used':''};
   $('dSub').textContent=when;
-  $('dists').innerHTML=dv.map(([x,v,i])=>`<div class="row${d!==null&&d!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(v))}"><span class="n">${esc(x)}</span><span class="t"><i style="width:${Math.max(0,v/dx*100)}%"></i><span class="v">${short(v)}</span></span></div>`).join('');
+  $('dists').innerHTML=dv.map(([x,v,i])=>`<div class="row${d!==null&&d!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(v)+dTip(i,v))}"><span class="n">${esc(x)}</span><span class="t"><i style="width:${Math.max(0,v/dx*100)}%"></i><span class="v">${short(v)}</span></span></div>`).join('');
 
   const tile=(c,t,n,v)=>`<div class="fig ${c}"><span>${t}</span><b>${esc(n)}</b><span>₹${lakh(v)} lakh</span></div>`;
   if(total>0&&m===null){const k=mv.indexOf(Math.max(...mv));figs+=tile('b','Highest month',months[k],mv[k])}
@@ -182,7 +191,7 @@ function render(){
   figs+=`<div class="fig p"><span>Heads shown</span><b>${heads.length}</b><span>of ${D.heads.length} selected</span></div>`;
   $('figs').innerHTML=figs+note;
 
-  const showB=full&&budget>0,name=h=>`${esc(h.name)}<span class="code">${esc(h.component)}${h.code&&h.code!==h.name?' · '+esc(h.code):''}</span>`;
+  const showB=full&&budget>0;
   $('hSub').textContent=where+', '+when;
   const tone=h=>['g','o','b','p'][comps.indexOf(h.component)%4];
   const code=h=>`<span class="pill ${tone(h)}" title="${esc(h.component)}">${esc(h.code||h.component)}</span>`;
@@ -190,17 +199,28 @@ function render(){
    heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td><td>${lakh(spent(h,d,m))}</td></tr>`).join('')+
    `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(total)}</td></tr></tfoot></table>`;
 
-  $('budget').hidden=!showB;
-  $('budgetTable').innerHTML=!showB?'':'<table><thead><tr><th>Head</th><th>Budget</th><th>Used</th><th>Balance</th></tr></thead><tbody>'+
-   bh.map(h=>{const s=spent(h,null,null),p=s/h.budget*100,o=p>100;
-    return `<tr><td>${name(h)}</td><td>${lakh(h.budget)}</td><td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td>${lakh(h.budget-s)}</td></tr>`}).join('')+
-   `</tbody><tfoot><tr><td>Total</td><td>${lakh(budget)}</td><td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td></tr></tfoot></table>`;
+  $('budget').hidden=!showB;$('bSub').textContent=where+', full year budget';
+  $('budgetTable').innerHTML=!showB?'':'<table><thead><tr><th>Code</th><th>Head name</th><th>Budget</th><th>Used</th><th>Balance</th></tr></thead><tbody>'+
+   bh.map(h=>{const s=spent(h,d,null),b=bud(h,d),p=s/b*100,o=p>100;
+    return `<tr><td>${code(h)}</td><td>${esc(h.name)}</td><td>${lakh(b)}</td><td class="${o?'over':''}"><span class="meter"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span>${fmt(p,1)}%${o?'<span class="flag">▲ Over budget</span>':''}</td><td>${lakh(b-s)}</td></tr>`}).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td></td><td>${lakh(budget)}</td><td>${fmt(used/budget*100,1)}%</td><td>${lakh(budget-used)}</td></tr></tfoot></table>`;
 
   const ds=D.districts.map((x,i)=>i).filter(i=>d===null||d===i);
-  $('xSub').textContent=when;
-  $('matrix').innerHTML='<table><thead><tr><th>Head</th>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(ds.length>1?'<th>Total</th>':'')+'</tr></thead><tbody>'+
-   heads.map(h=>`<tr><td>${name(h)}</td>${ds.map(i=>`<td>${lakh(spent(h,i,m))}</td>`).join('')}${ds.length>1?`<td><b>${lakh(spent(h,null,m))}</b></td>`:''}</tr>`).join('')+
-   `</tbody><tfoot><tr><td>Total</td>${ds.map(i=>`<td>${lakh(sum(heads.map(h=>spent(h,i,m))))}</td>`).join('')}${ds.length>1?`<td>${lakh(total)}</td>`:''}</tr></tfoot></table>`;
+  const split=full&&heads.some(h=>h.budgetBy), v=split?view:'both';
+  $('view').hidden=!split;
+  $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('xSub').textContent=when+(!split?'':v==='both'?'. Small figure: full year budget':v==='used'?'. Expenditure as % of full year budget':'. Full year budget minus expenditure');
+  const cell=(s,b)=>{
+    if(!split)return `<td>${lakh(s)}</td>`;
+    if(v==='both')return `<td>${lakh(s)}<small>${lakh(b)}</small></td>`;
+    if(v==='bal')return `<td class="${b-s<0?'hi':''}">${lakh(b-s)}</td>`;
+    if(!b)return s?'<td class="hi">No budget</td>':'<td>–</td>';
+    const p=s/b*100;
+    return p>100?`<td class="hi">${fmt(p,0)}%</td>`:`<td style="background:color-mix(in srgb,var(--month) ${Math.max(0,p*.45).toFixed(0)}%,transparent)">${fmt(p,1)}%</td>`};
+  const many=ds.length>1;
+  $('matrix').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th>'+ds.map(i=>`<th>${esc(D.districts[i])}</th>`).join('')+(many?'<th>Total</th>':'')+'</tr></thead><tbody>'+
+   heads.map(h=>`<tr><td>${code(h)}</td><td>${esc(h.name)}</td>${ds.map(i=>cell(spent(h,i,m),bud(h,i))).join('')}${many?cell(spent(h,null,m),bud(h,null)):''}</tr>`).join('')+
+   `</tbody><tfoot><tr><td>Total</td><td></td>${ds.map(i=>cell(sum(heads.map(h=>spent(h,i,m))),sum(heads.map(h=>bud(h,i))))).join('')}${many?cell(total,sum(heads.map(h=>bud(h,null)))):''}</tr></tfoot></table>`;
 }
 async function load(){
   if(busy)return;
@@ -223,6 +243,7 @@ async function load(){
 [['fComp','comp'],['fHead','head'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
 $('reset').onclick=()=>{F.comp=F.head=F.dist=F.month='';render()};
 $('refresh').onclick=load;
+$('view').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
 setInterval(()=>{if(!document.hidden)load()},REFRESH);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>REFRESH)load()});
 const tip=$('tip');
