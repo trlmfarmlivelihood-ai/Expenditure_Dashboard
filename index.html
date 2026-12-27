@@ -122,7 +122,7 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px}
 .go a{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 20px 5px 6px;border-radius:26px;color:#fff;background:rgba(5,40,40,.45);border:1px solid rgba(255,255,255,.45);font-weight:600;font-size:16px;text-decoration:none}
 .go a span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;font-size:18px}
-.go a.main{grid-column:1/-1}.go a:hover{background:rgba(5,40,40,.7)}.go a.main{background:var(--gold);border-color:var(--gold);color:#3a2300}.go a.main:hover{background:#ffc94f}
+.go a:hover{background:rgba(5,40,40,.7)}.go a.main{background:var(--gold);border-color:var(--gold);color:#3a2300}.go a.main:hover{background:#ffc94f}
 #home :focus-visible{outline-color:#fff}
 .sun{justify-self:center;text-align:center;width:min(100%,380px)}
 .sun svg{width:100%;height:auto;display:block}.sun text{font-family:var(--fun);text-anchor:middle}
@@ -149,6 +149,11 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
 .board .nw{white-space:nowrap}.pb{height:6px;border-radius:3px;background:#eee6d8;margin:6px 4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--c)}
 .stage button:hover .board{background:var(--hover)}.stage button:focus-visible .board{outline:3px solid var(--month)}.stage button[aria-pressed=true] .board{outline:3px solid var(--c)}.stage .dim{opacity:.5}
 .ground{height:26px;margin-top:10px;background:repeating-linear-gradient(100deg,#0d6b4a 0 22px,#0f7d56 22px 44px)}
+.mk #app,.mk #msg{display:none}
+.sale.v{background:linear-gradient(100deg,#d9c8ff 0%,#a77bf0 45%,#6a2fc0 80%,#43208f 100%);color:#24104f;box-shadow:0 8px 22px rgba(90,40,170,.2)}.sale.v .mini div{background:#fbf8ff}.sale.v .mini b{color:#4a1f9c}
+#mkTabs button[aria-pressed=true]{background:#5b2bb0;border-color:#5b2bb0}#mkBox .say b{color:#5b2bb0}#mkBox h2{color:#43208f}#mkBox .ground{background:repeating-linear-gradient(100deg,#5b2bb0 0 22px,#6d3dc4 22px 44px)}
+.stage div.bd{position:relative;display:flex;flex-direction:column;text-align:center;min-width:0;--c:#5b2bb0}
+#mkTable th{background:#4a1f9c}#mkTable tfoot td{background:var(--vBg);color:var(--vInk)}#mkTable td:first-child{font-size:15px}#mkTable td.z{color:#9a9186}
 .hcards{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .hcards li{display:grid;grid-template-columns:40px 1fr;gap:4px 12px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px rgba(120,80,20,.06)}
 .hcards .no{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--fun);font-weight:800;font-size:17px}
@@ -189,6 +194,7 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
         <a href="#district"><span aria-hidden="true">🗺️</span>District &amp; SMMU</a>
         <a href="#heads"><span aria-hidden="true">🌾</span>Head-wise</a>
         <a href="#details"><span aria-hidden="true">📋</span>Full details</a>
+        <a href="#mksp"><span aria-hidden="true">👩‍🌾</span>MKSP</a>
       </div>
     </div>
     <div class="sun"><div id="ring"></div><span class="live" id="live" role="status">Loading data…</span></div>
@@ -201,7 +207,7 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
     <div class="brand"><img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo"><div><h1 id="title">Expenditure Dashboard</h1><p class="fl">Farm Livelihood</p><p class="sub">All amounts in ₹ lakh</p></div></div>
     <div class="status"><span id="updated" role="status"></span><button id="refresh">Refresh</button></div>
 </div></header>
-<nav aria-label="Sections"><div><a href="#home">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#ranking">🏆 District ranking</a><a href="#district">🗺️ District &amp; SMMU</a><a href="#heads">🌾 Head-wise</a><a href="#details">📋 Full details</a></div></nav>
+<nav aria-label="Sections"><div><a href="#home">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#ranking">🏆 District ranking</a><a href="#district">🗺️ District &amp; SMMU</a><a href="#heads">🌾 Head-wise</a><a href="#details">📋 Full details</a><a href="#mksp">👩‍🌾 MKSP</a></div></nav>
 <main>
   <div id="warn" class="card warn" role="alert" hidden></div>
   <div id="msg" class="card msg">Loading data…</div>
@@ -228,6 +234,14 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
     <section class="card" data-view="heads"><h2>Head-wise budget and expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
     <section class="card" data-view="details"><div class="head2"><div><h2>Head and District &amp; SMMU wise expenditure details</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="exp">Expenditure</button><button data-v="both">With budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and District and SMMU wise expenditure table"></div></section>
   </div>
+  <div data-view="mksp">
+    <p class="card msg" id="mkMsg">Loading data…</p>
+    <div id="mkBox" hidden>
+      <section class="sale v" id="mkSale" aria-label="MKSP total"></section>
+      <section class="court" aria-label="MKSP by district"><div class="petals"></div><div class="mtabs" id="mkTabs" role="group" aria-label="Month"></div><p class="say" id="mkSay" role="status"></p><div class="stage" id="mkStage"></div><div class="ground"></div></section>
+      <section class="card"><h2>MKSP: District &amp; SMMU and month wise expenditure</h2><p class="sub" id="mkSub"></p><div class="scroll" id="mkTable" tabindex="0" aria-label="MKSP expenditure by district and month"></div></section>
+    </div>
+  </div>
 </main>
 <footer><div class="petals"></div><div><p><b>Tripura Rural Livelihood Mission</b></p><p>Data source: district expenditure sheets and Consolidated Budget FY 2026-27. <span id="fUp"></span></p></div></footer>
 </div>
@@ -236,7 +250,7 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
 (function(){
 const $=id=>document.getElementById(id), REFRESH=5*60*1000;
 const F={comp:'',head:new Set(),dist:'',month:''};
-let D=null,view='exp',sortBy='p',sortDir=-1,lastTry=0,busy=false;
+let D=null,MK=[],mkMonth='',view='exp',sortBy='p',sortDir=-1,lastTry=0,busy=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(n,d)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const lakh=r=>fmt(r/1e5,2);
@@ -284,10 +298,11 @@ function cover(){
     return `<button data-i="${i}"><b>${esc(x)}</b><small>${b?fmt(s/b*100,1)+'% used':'₹'+short(sum(all.map(h=>spent(h,i,null))))+' lakh'}</small></button>`}).join('');
 }
 const stamp=()=>new Date(D.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-const VIEWS=['home','overview','ranking','district','heads','details'];
+const VIEWS=['home','overview','ranking','district','heads','details','mksp'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   $('home').hidden=v!=='home';$('inner').hidden=v==='home';
+  document.body.classList.toggle('mk',v==='mksp');
   document.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
   document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&v!=='home')a.parentNode.scrollLeft=a.offsetLeft-16});
   scrollTo(0,0);
@@ -317,6 +332,28 @@ function ranking({heads,months,d,m,mv,total,budget,used,comps,where}){
   $('rSub').textContent=where+', '+when+(d===null?'. Tap a district above to see only its heads.':'. Tap '+where+' again to see all districts.');
   const hx=Math.max(hr.length?hr[0].s:0,1);
   $('hcards').innerHTML=hr.map(({h,s,b},k)=>`<li style="--c:${PAL[D.heads.indexOf(h)%PAL.length]}" class="${s?'':'none'}"><span class="no">${k+1}</span><div><strong>${esc((h.code+' '+h.name).trim())}</strong><b>₹${lakh(s)} lakh</b><div class="pb"><i style="width:${Math.max(0,s/hx*100)}%"></i></div><small>${s?pc(s,total)+' of total':'No expenditure'}${b?' · '+pc(s,b)+' of budget used':''}</small></div></li>`).join('');
+}
+function mksp(){
+  $('mkBox').hidden=!MK.length;$('mkMsg').hidden=MK.length>0;$('mkMsg').textContent='MKSP expenditure has not been selected for display yet.';
+  if(!MK.length)return;
+  let last=0;D.months.forEach((m,i)=>{if(MK.some(h=>h.data.some(r=>r[i]))||D.heads.some(h=>h.data.some(r=>r[i])))last=i});
+  const months=D.months.slice(0,last+1);if(!months.includes(mkMonth))mkMonth='';
+  const m=mkMonth?months.indexOf(mkMonth):null, at=(i,k)=>sum(MK.map(h=>spent(h,i,k)));
+  const mv=months.map((x,k)=>at(null,k)), all=at(null,null), total=m===null?all:mv[m], when=m===null?months[0]+' to '+months[last]:mkMonth;
+  const rank=D.districts.map((x,i)=>({x,i,s:at(i,m),y:at(i,null)})).sort((a,b)=>isS(a.x)-isS(b.x)||b.s-a.s), ds=rank.filter(r=>!isS(r.x)), on=ds.filter(r=>r.s>0).length;
+  const best=mv.indexOf(Math.max(...mv)), top=ds[0]&&ds[0].s>0?ds[0]:null, prev=m?mv[m-1]:0;
+  const mini=[[on+' of '+ds.length,'Districts with expenditure'],[top?top.x:'–','Highest district'],m===null?[all>0?months[best]:'–','Highest month']:[pc(total,all),'Share of '+months[0]+' to '+months[last]],
+    m===null?['₹'+lakh(all/months.length)+' lakh','Average per month']:[prev>0?(total>=prev?'+':'−')+fmt(Math.abs(total-prev)/prev*100,1)+'%':'–',m?'Compared with '+months[m-1]:'No earlier month']];
+  $('mkSale').innerHTML=`<div class="r1"><div><div class="tt">MKSP expenditure · All districts · ${esc(when)}</div><div class="big">₹${lakh(total)} <small>lakh</small></div><div class="tt">Shown separately, not included in the other tabs</div></div><div class="mini">${mini.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div></div>`;
+  $('mkTabs').innerHTML=[['','🏆 All months'],...months.map(x=>[x,x])].map(([v,t])=>`<button data-m="${esc(v)}" aria-pressed="${mkMonth===v}">${esc(t)}</button>`).join('');
+  $('mkSay').innerHTML=top?`<b>${esc(top.x)}</b> spent the most on MKSP, ${esc(when)}: <b>₹${lakh(top.s)} lakh</b>, ${pc(top.s,total)} of the total.`:`No MKSP expenditure is recorded in any district, ${esc(when)}.`;
+  const mx=Math.max(...rank.map(r=>r.s),1);
+  $('mkStage').innerHTML=rank.map((r,k)=>`<div class="bd" style="--c:${look(r.x)}"><span class="rk${isS(r.x)||k<3&&r.s>0?' m':''}">${isS(r.x)?'🏢':k<3&&r.s>0?['🥇','🥈','🥉'][k]:'#'+(k+1)}</span><span class="board"><strong>${esc(r.x)}</strong><b>₹${lakh(r.s)} L</b><div class="pb"><i style="width:${Math.max(0,r.s/mx*100)}%"></i></div><small>${r.s>0?pc(r.s,total)+' of total':'No expenditure'}</small></span></div>`).join('');
+  const rows=[...rank].sort((a,b)=>isS(a.x)-isS(b.x)||b.y-a.y), td=v=>`<td class="${v?'':'z'}">${lakh(v)}</td>`;
+  $('mkSub').textContent='Head '+MK.map(h=>h.code||h.name).join(', ')+'. ₹ lakh, highest to lowest, SMMU last.';
+  $('mkTable').innerHTML='<table><thead><tr><th>District / SMMU</th>'+months.map(x=>`<th>${esc(x)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+
+    rows.map(r=>`<tr><td>${esc(r.x)}</td>${months.map((x,k)=>td(at(r.i,k))).join('')}<td>${lakh(r.y)}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Total</td>${mv.map(v=>`<td>${lakh(v)}</td>`).join('')}<td>${lakh(all)}</td></tr></tfoot></table>`;
 }
 function render(){
   document.title=D.title;
@@ -415,19 +452,21 @@ function render(){
 }
 async function load(){
   if(busy)return;
-  if(!/^https:\/\//.test(API_URL)){$('live').textContent='Setup pending';$('msg').textContent='Setup pending: add the Apps Script web app link to API_URL near the top of index.html.';$('refresh').disabled=true;return}
+  if(!/^https:\/\//.test(API_URL)){$('live').textContent='Setup pending';$('mkMsg').textContent=$('msg').textContent='Setup pending: add the Apps Script web app link to API_URL near the top of index.html.';$('refresh').disabled=true;return}
   busy=true;lastTry=Date.now();$('refresh').disabled=true;$('refresh').textContent='Refreshing…';
   try{
     const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'t='+Date.now());
     const j=await r.json();
     if(j.error)throw new Error(j.error);
+    // MKSP is kept out of every other tab and total
+    MK=j.heads.filter(h=>h.component==='MKSP');j.heads=j.heads.filter(h=>h.component!=='MKSP');
     D=j;$('warn').hidden=true;
     $('updated').textContent=$('fUp').textContent='Last updated '+stamp();
-    render();
+    render();mksp();
   }catch(e){
     console.error(e);
     if(D){$('warn').textContent='Could not get new data. The figures below are from the last update. It will try again in 5 minutes.';$('warn').hidden=false}
-    else $('live').textContent=$('msg').textContent='The data could not be loaded. Check your internet connection and press Refresh.';
+    else $('live').textContent=$('mkMsg').textContent=$('msg').textContent='The data could not be loaded. Check your internet connection and press Refresh.';
   }
   busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
 }
@@ -436,6 +475,7 @@ $('reset').onclick=()=>{F.comp=F.dist=F.month='';F.head.clear();render()};
 $('refresh').onclick=load;
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){F.dist=D.districts[b.dataset.i];render();location.hash='overview'}};
 $('mtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('mtabs').scrollLeft;F.month=b.dataset.m;render();$('mtabs').scrollLeft=x;[...$('mtabs').children].find(q=>q.dataset.m===F.month)?.focus({preventScroll:true})};
+$('mkTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('mkTabs').scrollLeft;mkMonth=b.dataset.m;mksp();$('mkTabs').scrollLeft=x;[...$('mkTabs').children].find(q=>q.dataset.m===mkMonth)?.focus({preventScroll:true})};
 $('stage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=D.districts[b.dataset.i];F.dist=F.dist===x?'':x;render();[...$('stage').children].find(q=>q.dataset.i===b.dataset.i)?.focus({preventScroll:true})};
 addEventListener('hashchange',route);route();
 // Logo: trlm_logo.jpg in this repository, else the copy on the SARAS dashboard, else no logo
