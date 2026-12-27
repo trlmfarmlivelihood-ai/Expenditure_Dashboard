@@ -9,24 +9,24 @@
   // Apps Script Web app-er link ta ei duto " " chinher majhe boshan:
   const API_URL = "https://script.google.com/macros/s/AKfycbzgbp2l6z6vitzPZtxATIYo__YGGw--9JZnoQjEh6ld7FxW8HPu1zMIi9WqUuXj-6r5/exec";
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--page:#eef4f8;--card:#fff;--ink:#191919;--ink2:#55605a;--line:#e1e8ea;--axis:#b9c4c6;--bad:#c52f30;
---band:#0b5c3a;--month:#257de0;--dist:#f47230;--used:#008a17;--track:#d7ebda;--headA:#0b6b45;--headB:#1b5296;
---gBg:#dff3e4;--gInk:#0b5328;--bBg:#dfecfc;--bInk:#134381;--oBg:#fde6d8;--oInk:#7c3208;--vBg:#e8e3fb;--vInk:#3f2a99;--hover:#f0f5fa;--zebra:#f6fafb}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0c1113;--card:#191919;--ink:#efefef;--ink2:#a7aeaa;--line:#2f3434;--axis:#4a5152;--bad:#f07576;
---band:#0a4a30;--month:#338ced;--dist:#e76624;--used:#0aac23;--track:#1d3a22;--headA:#0c5236;--headB:#173f73;
---gBg:#143522;--gInk:#a5e5b8;--bBg:#142f52;--bInk:#b3d3fb;--oBg:#45230f;--oInk:#fbc4a3;--vBg:#2b2452;--vInk:#cfc5fb;--hover:#232a2e;--zebra:#1e2122}}
+:root{color-scheme:light;--page:#fff8ea;--card:#fff;--ink:#23201c;--ink2:#665d54;--line:#f0e4d2;--axis:#cfc2ae;--bad:#c52f30;
+--deep:#0a4a34;--band:#0d6b4a;--teal:#0b7f7a;--navy:#17305f;--gold:#fdb726;
+--month:#257de0;--dist:#f47230;--used:#008a17;--track:#d7ebda;--headA:#0d6b4a;--headB:#1b4a8f;
+--gBg:#dff3e4;--gInk:#0b5328;--bBg:#dfecfc;--bInk:#134381;--oBg:#fde6d8;--oInk:#7c3208;--vBg:#e8e3fb;--vInk:#3f2a99;--hover:#fff3da;--zebra:#fffcf5;
+--fun:"Baloo 2","Hind Siliguri",system-ui,sans-serif;--grad:linear-gradient(115deg,#0a4a34 0%,#0d7a52 45%,#0b7f7a 70%,#17305f 100%)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1280px;margin:0 auto;padding:18px 16px 48px}
-header{background:var(--band);color:#fff}
-.bar{max-width:1280px;margin:0 auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 "Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:22px 16px 48px;min-height:60vh}
+header{background:var(--grad);color:#fff}
+.bar{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 header .sub,header .status{color:#d3ebdd}
-h1{font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
-h2{font-size:16px;margin:0}
+h1,h2{font-family:var(--fun);margin:0;text-wrap:balance}h1{font-size:22px;line-height:1.2}h1 em{font-style:normal;color:var(--gold)}h2{font-size:20px;line-height:1.25;color:var(--deep)}
 .sub{color:var(--ink2);font-size:13px;margin:2px 0 0}
 .status{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px}
-button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:8px;min-height:40px;padding:0 12px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:12px;min-height:42px;padding:0 14px}
 button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--month);outline-offset:2px}
 .filters{display:grid;grid-template-columns:1fr 2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
@@ -34,7 +34,7 @@ button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:d
 .filters select{width:100%;min-width:0;text-overflow:ellipsis}
 .pick{position:relative}
 #hBtn{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:32px;position:relative}
-#hBtn::after{content:"";position:absolute;right:14px;top:14px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#hBtn::after{content:"";position:absolute;right:14px;top:15px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .pop{position:absolute;top:100%;left:0;z-index:5;margin-top:4px;width:max(100%,min(620px,calc(100vw - 32px)));max-height:380px;overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--axis);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px}
 .filters .pop label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:6px;font-size:14px;color:var(--ink);cursor:pointer}
 .pop label:hover{background:var(--hover)}.pop input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--headA)}.pop b{white-space:nowrap}
@@ -46,12 +46,15 @@ button{cursor:pointer}button:hover,select:hover{background:var(--hover)}button:d
 #dir button[aria-pressed=true]{background:#a34410;border-color:#a34410}
 #dbTable tr.dim td{opacity:.45}
 .key{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--oBg);border:1px solid var(--axis);vertical-align:-1px;margin:0 4px 0 10px}.key.e{background:var(--dist);border-color:var(--dist)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
-.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.fig{border-radius:12px;padding:14px 16px;min-width:0}
-.fig span{display:block;font-size:13px}.fig b{font-size:24px;font-weight:600;line-height:1.25}
-.fig small{font-size:14px;font-weight:400}
-.fig.hero{background:var(--band);color:#fff;grid-column:span 2}.fig.hero b{font-size:48px;line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;box-shadow:0 6px 18px rgba(120,80,20,.07)}
+.top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.fig{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0;box-shadow:0 6px 18px rgba(120,80,20,.07);--c:var(--band)}
+.fig::after{content:"";position:absolute;right:-22px;top:-26px;width:84px;height:84px;border-radius:50%;background:var(--c);opacity:.13}
+.fig span{display:block;font-size:13px;color:var(--ink2);font-weight:500}.fig b{font-family:var(--fun);font-size:27px;font-weight:800;line-height:1.2;color:var(--c)}
+.fig small{font-size:14px;font-weight:600}.fig .bar2{height:8px;border-radius:4px;background:var(--track);margin-top:8px;overflow:hidden}.fig .bar2 i{display:block;height:100%;background:var(--c)}
+.fig.hero{background:var(--grad);border:0;grid-column:span 2}.fig.hero::after{background:var(--gold);opacity:.9;right:-30px;top:-40px;width:110px;height:110px}
+.fig.hero span{color:#dff3e6}.fig.hero b{font-size:46px;line-height:1.1;color:#fff}
+.c1{--c:#1b4a8f}.c2{--c:#008a17}.c3{--c:#7a28c4}.c4{--c:#0b7f7a}.c5{--c:#cf4a0c}.c6{--c:#b0146a}
 .g{background:var(--gBg);color:var(--gInk)}.b{background:var(--bBg);color:var(--bInk)}.o{background:var(--oBg);color:var(--oInk)}.p{background:var(--vBg);color:var(--vInk)}
 .top .sub{grid-column:1/-1}
 #months{--bar:var(--month)}#dists{--bar:var(--dist)}
@@ -97,26 +100,81 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
 .meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-right:8px;vertical-align:middle}
 .meter i{display:block;height:100%;background:var(--used)}
 .over .meter i{background:var(--bad)}.over .flag{display:block;color:var(--bad);font-size:12px}
-.matrix{margin-top:16px}
 .msg{padding:48px 18px;text-align:center;color:var(--ink2)}
 .warn{border-left:4px solid var(--bad);margin-bottom:16px;padding:10px 14px}
 .muted{color:var(--ink2)}
+/* menu */
+nav{position:sticky;top:0;z-index:4;background:var(--page);border-bottom:1px solid var(--line)}
+nav div{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;min-height:42px;padding:0 16px;border-radius:21px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+nav a:hover{background:var(--hover)}nav a[aria-current]{background:var(--band);border-color:var(--band);color:#fff}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#fff;object-fit:cover;flex:none}
+.petals{position:relative;height:14px;background:radial-gradient(circle at 7px 7px,#fdb726 0 3px,#f08c1a 3px 6px,transparent 6.5px) 0 0/14px 14px repeat-x}
+footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0}footer div:last-child{max-width:1280px;margin:0 auto;padding:18px 16px 24px}footer b{color:#fff}
+/* cover page */
+#home{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;background:var(--grad);color:#fff;display:flex;flex-direction:column}
+#home>svg{position:absolute;left:0;bottom:0;width:100%;height:34%;min-height:220px}
+.cover{position:relative;flex:1;width:100%;max-width:1280px;margin:0 auto;padding:36px 24px 60px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center}
+.cover .logo{width:76px;height:76px;border-width:4px;margin-bottom:14px}
+.cover h1{font-size:clamp(38px,5.6vw,68px);line-height:1.02;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.18)}.cover h1 em{display:block}
+.cover .bn{font-size:22px;font-weight:600;color:#ffe3a3;margin:12px 0 2px}.cover .en{font-size:17px;margin:0 0 20px;color:#e2f3ea}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px}
+.go a{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 20px 5px 6px;border-radius:26px;color:#fff;background:rgba(5,40,40,.45);border:1px solid rgba(255,255,255,.45);font-weight:600;font-size:16px;text-decoration:none}
+.go a span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;font-size:18px}
+.go a:hover{background:rgba(5,40,40,.7)}.go a.main{background:var(--gold);border-color:var(--gold);color:#3a2300}.go a.main:hover{background:#ffc94f}
+#home :focus-visible{outline-color:#fff}
+.sun{justify-self:center;text-align:center;width:min(100%,380px)}
+.sun svg{width:100%;height:auto;display:block}.sun text{font-family:var(--fun);text-anchor:middle}
+.live{display:inline-block;margin-top:6px;padding:7px 16px;border-radius:18px;background:var(--deep);font-weight:600;font-size:14px}
+.pickd{position:relative;grid-column:1/-1;background:rgba(4,34,34,.62);border-radius:18px;padding:14px 18px}
+.pickd p{margin:0 0 8px;font-weight:600}.pickd div{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.pickd button{background:#fff;border:0;padding:7px 12px;text-align:left;line-height:1.25}.pickd button:hover{background:#fff0cc}.pickd b{display:block;font-family:var(--fun);font-size:16px;color:var(--deep)}.pickd small{color:var(--ink2);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.sun .arc{transition:stroke-dashoffset 1s ease-out}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);padding:7px 10px;border-radius:8px;font-size:13px;max-width:260px}
 [hidden]{display:none!important}
 @media (max-width:800px){
+ .fig::after{width:60px;height:60px}.fig.hero::after{width:76px;height:76px;top:-32px}
+ .cover{grid-template-columns:1fr;padding:24px 16px 36px;gap:22px}.sun{width:270px}.go{gap:8px}.go a{padding-right:8px;font-size:15px;line-height:1.2}.pickd div{grid-template-columns:repeat(3,1fr)}.pickd button{padding:6px 8px}.pickd b{font-size:14px}
+ .status{width:100%;justify-content:space-between}h2{font-size:18px}
  .two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}
  .top{grid-template-columns:1fr 1fr}.fig.hero{grid-column:1/-1}.fig.hero b{font-size:40px}.fig b{font-size:20px}
  td,th{padding:9px 8px}
  .cols{height:210px}.col .v,.col .n{font-size:11px}
 }
-@media print{.filters,button{display:none}.card{break-inside:avoid}}
+@media print{.filters,button,nav{display:none}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
+<section id="home">
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 150Q360 40 760 120T1440 70V320H0Z" fill="#0f8a5a" opacity=".55"/>
+    <path d="M0 210Q420 110 820 190T1440 150V320H0Z" fill="#0b6a45"/>
+    <g fill="none" stroke="#7fc77a" stroke-width="3" opacity=".45"><path d="M0 232Q420 134 820 212T1440 172"/><path d="M0 256Q420 162 820 236T1440 198"/><path d="M0 282Q420 194 820 262T1440 228"/><path d="M0 310Q420 230 820 290T1440 260"/></g>
+  </svg>
+  <div class="cover">
+    <div>
+      <img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo">
+      <h1 id="cTitle">Expenditure <em>Dashboard</em></h1>
+      <p class="bn" lang="bn">খরচের ড্যাশবোর্ড</p>
+      <p class="en">Tripura Rural Livelihood Mission</p>
+      <div class="go">
+        <a class="main" href="#overview"><span aria-hidden="true">📊</span>Open dashboard</a>
+        <a href="#district"><span aria-hidden="true">🗺️</span>District &amp; SMMU</a>
+        <a href="#heads"><span aria-hidden="true">🌾</span>Head-wise</a>
+        <a href="#details"><span aria-hidden="true">📋</span>Full details</a>
+      </div>
+    </div>
+    <div class="sun"><div id="ring"></div><span class="live" id="live" role="status">Loading data…</span></div>
+    <div class="pickd" id="pickd" hidden><p>Choose a district or SMMU</p><div id="chips"></div></div>
+  </div>
+  <div class="petals"></div>
+</section>
+<div id="inner" hidden>
 <header><div class="bar">
-    <div><h1 id="title">Expenditure Dashboard</h1><p class="sub">All amounts in ₹ lakh</p></div>
+    <div class="brand"><img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo"><div><h1 id="title">Expenditure Dashboard</h1><p class="sub">All amounts in ₹ lakh</p></div></div>
     <div class="status"><span id="updated" role="status"></span><button id="refresh">Refresh</button></div>
 </div></header>
+<nav aria-label="Sections"><div><a href="#home">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#district">🗺️ District &amp; SMMU</a><a href="#heads">🌾 Head-wise</a><a href="#details">📋 Full details</a></div></nav>
 <main>
   <div id="warn" class="card warn" role="alert" hidden></div>
   <div id="msg" class="card msg">Loading data…</div>
@@ -129,16 +187,18 @@ tfoot td{font-weight:700;border-bottom:0;background:var(--gBg);color:var(--gInk)
       <label>Month<select id="fMonth"></select></label>
       <button id="reset">Clear</button>
     </div>
-    <section class="top" id="figs" aria-label="Summary"></section>
+    <div data-view="overview"><section class="top" id="figs" aria-label="Summary"></section>
     <div class="two">
       <section class="card"><h2>Month-wise expenditure</h2><p class="sub" id="mSub"></p><div class="cols" id="months"></div></section>
       <section class="card"><h2>District-wise expenditure</h2><p class="sub" id="dSub"></p><div class="rows" id="dists"></div></section>
-    </div>
-    <section class="card" id="distBudget" style="margin-bottom:16px" hidden><div class="head2"><div><h2>District &amp; SMMU wise budget and expenditure</h2><p class="sub"><span id="dbSub"></span><span class="key"></span>Budget<span class="key e"></span>Expenditure</p></div><div class="seg" id="dir" role="group" aria-label="Order"><button data-d="-1">Top to bottom ↓</button><button data-d="1">Bottom to top ↑</button></div></div><div class="scroll" id="dbTable"></div></section>
-    <section class="card" id="heads"><h2>Head-wise budget and expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
-    <section class="card matrix"><div class="head2"><div><h2>Head and District &amp; SMMU wise expenditure details</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="exp">Expenditure</button><button data-v="both">With budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and District and SMMU wise expenditure table"></div></section>
+    </div></div>
+    <div data-view="district"><p class="card msg" id="noDist" hidden></p><section class="card" id="distBudget" hidden><div class="head2"><div><h2>District &amp; SMMU wise budget and expenditure</h2><p class="sub"><span id="dbSub"></span><span class="key"></span>Budget<span class="key e"></span>Expenditure</p></div><div class="seg" id="dir" role="group" aria-label="Order"><button data-d="-1">Top to bottom ↓</button><button data-d="1">Bottom to top ↑</button></div></div><div class="scroll" id="dbTable"></div></section></div>
+    <section class="card" data-view="heads"><h2>Head-wise budget and expenditure</h2><p class="sub" id="hSub"></p><div class="scroll" id="headTable"></div></section>
+    <section class="card" data-view="details"><div class="head2"><div><h2>Head and District &amp; SMMU wise expenditure details</h2><p class="sub" id="xSub"></p></div><div class="seg" id="view" role="group" aria-label="Table view"><button data-v="exp">Expenditure</button><button data-v="both">With budget</button><button data-v="used">% used</button><button data-v="bal">Balance</button></div></div><div class="scroll" id="matrix" tabindex="0" aria-label="Head and District and SMMU wise expenditure table"></div></section>
   </div>
 </main>
+<footer><div class="petals"></div><div><p><b>Tripura Rural Livelihood Mission</b></p><p>Data source: district expenditure sheets and Consolidated Budget FY 2026-27. <span id="fUp"></span></p></div></footer>
+</div>
 <div id="tip" hidden></div>
 <script>
 (function(){
@@ -177,8 +237,34 @@ function heads0(list){
   const one=F.head.size===1&&list.find(h=>F.head.has(hid(h)));
   $('hBtn').textContent=one?(one.code+' '+one.name).trim():F.head.size?F.head.size+' heads selected':'All heads';
 }
+function cover(){
+  const all=D.heads, t=sum(all.map(h=>spent(h,null,null))), bh=all.filter(h=>h.budget), b=sum(bh.map(h=>h.budget)), u=sum(bh.map(h=>spent(h,null,null)));
+  const p=b?u/b*100:0, C=2*Math.PI*150;
+  $('ring').innerHTML=!all.length?'':`<svg viewBox="0 0 360 360" role="img" aria-label="${b?fmt(p,1)+'% of budget used, ':''}₹${lakh(t)} lakh spent"><circle cx="180" cy="180" r="150" fill="#fff8ea" stroke="#ffe3a3" stroke-width="26"/>
+    ${b?`<circle class="arc" cx="180" cy="180" r="150" fill="none" stroke="#f08c1a" stroke-width="26" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,p/100))}" transform="rotate(-90 180 180)"/>
+    <text x="180" y="150" font-size="60" font-weight="800" fill="#0a4a34">${fmt(p,1)}%</text><text x="180" y="178" font-size="19" font-weight="600" fill="#665d54">of budget used</text>
+    <text x="180" y="224" font-size="28" font-weight="800" fill="#b0460c">₹${lakh(t)} lakh</text><text x="180" y="248" font-size="16" font-weight="600" fill="#665d54">spent of ₹${lakh(b)} lakh</text>`
+    :`<text x="180" y="186" font-size="38" font-weight="800" fill="#b0460c">₹${lakh(t)}</text><text x="180" y="216" font-size="20" font-weight="600" fill="#665d54">lakh spent</text>`}</svg>`;
+  $('live').textContent=all.length?'● Updated '+stamp():'No expenditure heads selected yet';
+  $('pickd').hidden=!all.length;
+  const sb=all.filter(h=>h.budgetBy);
+  $('chips').innerHTML=D.districts.map((x,i)=>{const b=sum(sb.map(h=>bud(h,i))),s=sum(sb.map(h=>spent(h,i,null)));
+    return `<button data-i="${i}"><b>${esc(x)}</b><small>${b?fmt(s/b*100,1)+'% used':'₹'+short(sum(all.map(h=>spent(h,i,null))))+' lakh'}</small></button>`}).join('');
+}
+const stamp=()=>new Date(D.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const VIEWS=['home','overview','district','heads','details'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  $('home').hidden=v!=='home';$('inner').hidden=v==='home';
+  document.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
+  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&v!=='home')a.parentNode.scrollLeft=a.offsetLeft-16});
+  scrollTo(0,0);
+}
 function render(){
-  $('title').textContent=document.title=D.title;
+  document.title=D.title;
+  $('title').innerHTML=esc(D.title).replace(/(\d{4}-\d{2,4})$/,'<em>$1</em>');
+  $('cTitle').innerHTML=esc(D.title).replace(/^(\S+)\s+(.+)$/,'$1 <em>$2</em>');
+  cover();
   $('msg').hidden=D.heads.length>0; $('app').hidden=!D.heads.length;
   if(!D.heads.length){$('msg').textContent='No expenditure heads have been selected for display yet.';return}
 
@@ -202,9 +288,9 @@ function render(){
   const budget=sum(bh.map(h=>bud(h,d))), used=sum(bh.map(h=>spent(h,d,null)));
   let note='',figs=`<div class="fig hero"><span>Total expenditure, ${esc(where)}, ${esc(when)}</span><b title="${rupee(total)}">₹${lakh(total)} <small>lakh</small></b></div>`;
   if(full&&budget){
-    figs+=`<div class="fig b"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
-    <div class="fig g"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b></div>
-    <div class="fig p"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
+    figs+=`<div class="fig c1"><span>Budget</span><b>₹${lakh(budget)} <small>lakh</small></b></div>
+    <div class="fig c2"><span>Budget used</span><b>${fmt(used/budget*100,1)}%</b><div class="bar2"><i style="width:${Math.max(0,Math.min(100,used/budget*100))}%"></i></div></div>
+    <div class="fig c3"><span>Balance</span><b>₹${lakh(budget-used)} <small>lakh</small></b></div>`;
     if(bh.length<heads.length)note=`<p class="sub">Budget figures cover the ${bh.length} of ${heads.length} heads that have a budget; ₹${lakh(used)} lakh was spent on them.</p>`;
   }else if(budget)note=`<p class="sub">Budget is set for the full year. Clear the month filter to see it.</p>`;
 
@@ -218,15 +304,16 @@ function render(){
   $('dists').innerHTML=dv.map(([x,v,i])=>`<div class="row${d!==null&&d!==i?' dim':''}" tabindex="0" data-tip="${esc(x+': '+rupee(v)+dTip(i,v))}"><span class="n">${esc(x)}</span><span class="t"><i style="width:${Math.max(0,v/dx*100)}%"></i><span class="v">${short(v)}</span></span></div>`).join('');
 
   const tile=(c,t,n,v)=>`<div class="fig ${c}"><span>${t}</span><b>${esc(n)}</b><span>₹${lakh(v)} lakh</span></div>`;
-  if(total>0&&m===null){const k=mv.indexOf(Math.max(...mv));figs+=tile('b','Highest month',months[k],mv[k])}
-  if(total>0&&d===null)figs+=tile('o','Highest district',dv[0][0],dv[0][1]);
-  figs+=`<div class="fig p"><span>Heads shown</span><b>${heads.length}</b><span>of ${D.heads.length} selected</span></div>`;
+  if(total>0&&m===null){const k=mv.indexOf(Math.max(...mv));figs+=tile('c4','Highest month',months[k],mv[k])}
+  if(total>0&&d===null)figs+=tile('c5','Highest district',dv[0][0],dv[0][1]);
+  figs+=`<div class="fig c6"><span>Heads shown</span><b>${heads.length}</b><span>of ${D.heads.length} selected</span></div>`;
   $('figs').innerHTML=figs+note;
 
   const showB=full&&budget>0;
   $('hSub').textContent=where+', '+when+(showB?'. Budget is for the full year':'');
   const sb=heads.filter(h=>h.budgetBy), showD=full&&sb.length>0&&sum(sb.map(h=>h.budget))>0;
-  $('distBudget').hidden=!showD;
+  $('distBudget').hidden=!showD;$('noDist').hidden=showD;
+  $('noDist').textContent=full?'No district budget is available for the selected heads.':'Budget is set for the full year. Clear the month filter to see this table.';
   if(showD){
     const rows=D.districts.map((x,i)=>({x,i,b:sum(sb.map(h=>bud(h,i))),s:sum(sb.map(h=>spent(h,i,null)))}));
     const pct=r=>r.b?r.s/r.b*100:r.s?Infinity:-1, big=Math.max(...rows.map(r=>Math.max(r.b,r.s)),1);
@@ -269,25 +356,29 @@ function render(){
 }
 async function load(){
   if(busy)return;
-  if(!/^https:\/\//.test(API_URL)){$('msg').textContent='Setup pending: add the Apps Script web app link to API_URL near the top of index.html.';$('refresh').disabled=true;return}
+  if(!/^https:\/\//.test(API_URL)){$('live').textContent='Setup pending';$('msg').textContent='Setup pending: add the Apps Script web app link to API_URL near the top of index.html.';$('refresh').disabled=true;return}
   busy=true;lastTry=Date.now();$('refresh').disabled=true;$('refresh').textContent='Refreshing…';
   try{
     const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'t='+Date.now());
     const j=await r.json();
     if(j.error)throw new Error(j.error);
     D=j;$('warn').hidden=true;
-    $('updated').textContent='Last updated '+new Date(j.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    $('updated').textContent=$('fUp').textContent='Last updated '+stamp();
     render();
   }catch(e){
     console.error(e);
     if(D){$('warn').textContent='Could not get new data. The figures below are from the last update. It will try again in 5 minutes.';$('warn').hidden=false}
-    else $('msg').textContent='The data could not be loaded. Check your internet connection and press Refresh.';
+    else $('live').textContent=$('msg').textContent='The data could not be loaded. Check your internet connection and press Refresh.';
   }
   busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
 }
 [['fComp','comp'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
 $('reset').onclick=()=>{F.comp=F.dist=F.month='';F.head.clear();render()};
 $('refresh').onclick=load;
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){F.dist=D.districts[b.dataset.i];render();location.hash='overview'}};
+addEventListener('hashchange',route);route();
+// Logo: trlm_logo.jpg in this repository, else the copy on the SARAS dashboard, else no logo
+document.querySelectorAll('.logo').forEach(g=>{const next=()=>{if(g.dataset.t)g.remove();else{g.dataset.t=1;g.src='https://pmmis2trlm-sudo.github.io/saras-2026-dashboard/assets/trlm_logo.jpg'}};g.onerror=next;if(g.complete&&!g.naturalWidth)next()});
 $('dir').onclick=e=>{const b=e.target.closest('button');if(b){sortDir=+b.dataset.d;render()}};
 $('dbTable').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
   if(k===sortBy)sortDir=-sortDir;else{sortBy=k;sortDir=k==='x'?1:-1}
