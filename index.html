@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>  
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -10,6 +10,10 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbzgbp2l6z6vitzPZtxATIYo__YGGw--9JZnoQjEh6ld7FxW8HPu1zMIi9WqUuXj-6r5/exec";
   // Dashboard khulle prothome kon-ta dekhabe: "allocation" ba "budget"
   const DEFAULT_BASE = "allocation";
+  // Prothome kon vertical dekhabe (Sheet-er Vertical column-er naam onujayi)
+  const DEFAULT_VERTICAL = "Farm";
+  // Ei programme gulo shudhu nijer tab-e dekhabe, Farm / Non-farm-er total-e jog hobe na
+  const SEPARATE = ["MKSP"];
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
@@ -148,31 +152,34 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
 .rk{position:relative;z-index:1;align-self:center;margin-bottom:-18px;min-width:38px;height:38px;border-radius:19px;border:2px solid #fff;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:700;font-size:14px}.rk.m{background:#fff;font-size:22px;box-shadow:0 1px 5px rgba(0,0,0,.18)}
 .board{flex:1;background:#fff;border-top:5px solid var(--c);border-radius:14px;padding:22px 6px 12px;box-shadow:0 4px 12px rgba(80,50,10,.12)}
 .board strong{display:block;color:var(--c);font-family:var(--fun);font-size:19px;font-weight:800;line-height:1.25}.board b{display:block;font-family:var(--fun);font-size:20px;font-weight:800;line-height:1.25;white-space:nowrap}.board small{display:block;font-size:12.5px;line-height:1.35;color:var(--ink2)}
-.board .nw{white-space:nowrap}.board small span{display:block;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}#stage .board small{margin-top:4px}#stage .board b{font-size:18px}@media (max-width:800px){#stage .board b{font-size:15px}}.pb{height:6px;border-radius:3px;background:#eee6d8;margin:6px 4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--c)}
+.board .nw{white-space:nowrap}.board small span{display:block;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}.stage .board small{margin-top:4px}.stage .board b{font-size:18px}@media (max-width:800px){.stage .board b{font-size:15px}}.pb{height:6px;border-radius:3px;background:#eee6d8;margin:6px 4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--c)}
 .stage button:hover .board{background:var(--hover)}.stage button:focus-visible .board{outline:3px solid var(--month)}.stage button[aria-pressed=true] .board{outline:3px solid var(--c)}.stage .dim{opacity:.5}
 .ground{height:26px;margin-top:10px;background:repeating-linear-gradient(100deg,#0d6b4a 0 22px,#0f7d56 22px 44px)}
 .mk #app,.mk #msg{display:none}
 .sale.v{background:linear-gradient(100deg,#d9c8ff 0%,#a77bf0 45%,#6a2fc0 80%,#43208f 100%);color:#24104f;box-shadow:0 8px 22px rgba(90,40,170,.2)}.sale.v .mini div{background:#fbf8ff}.sale.v .mini b{color:#4a1f9c}
 #mkTabs button[aria-pressed=true]{background:#5b2bb0;border-color:#5b2bb0}#mkBox .say b{color:#5b2bb0}#mkBox h2{color:#43208f}#mkBox .ground{background:repeating-linear-gradient(100deg,#5b2bb0 0 22px,#6d3dc4 22px 44px)}
 .stage div.bd{position:relative;display:flex;flex-direction:column;text-align:center;min-width:0;--c:#5b2bb0}
-#mkTable th{background:#4a1f9c}#mkTable tfoot td{background:var(--vBg);color:var(--vInk)}#mkTable td:first-child{font-size:15px}#mkTable td.z{color:#9a9186}
+#mkTable th,#mkHeadTable th{background:#4a1f9c}#mkHeadTable tfoot td{background:var(--vBg);color:var(--vInk)}#mkHeadTable th:nth-child(2),#mkHeadTable td:nth-child(2){text-align:left;white-space:normal;min-width:170px}#mkTable tfoot td{background:var(--vBg);color:var(--vInk)}#mkTable td:first-child{font-size:15px}#mkTable td.z{color:#9a9186}
 .hcards{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .hcards li{display:grid;grid-template-columns:40px 1fr;gap:4px 12px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px rgba(120,80,20,.06)}
 .hcards .no{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--fun);font-weight:800;font-size:17px}
 .hcards strong{display:block;font-size:14px;line-height:1.35}.hcards b{display:block;font-family:var(--fun);font-size:22px;font-weight:800;line-height:1.3;margin-top:2px}.hcards small{font-size:13px;color:var(--ink2)}.hcards .pb{margin:4px 0}.hcards .none{opacity:.6}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);padding:7px 10px;border-radius:8px;font-size:13px;max-width:260px}
+/* Vertical selector */
+.vsel{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:15px}.vsel select:not(.on){opacity:.85}.vsel select{background:#fff;color:#0a4a34;border:2px solid var(--gold);border-radius:21px;font-weight:700;min-width:150px;max-width:100%;padding:0 14px}
+.vsel select:focus-visible{outline-color:#fff}.cover .vsel{margin:0 0 18px;font-size:17px}.cover .vsel select{min-width:170px;min-height:48px;border-radius:24px}.cover .vsel .base{margin:0}.vsel .base button[aria-pressed=true]{background:#fff;color:#0a4a34}.cover .vsel .base button{min-height:46px;padding:0 26px;font-size:17px}
 /* Budget | Allocation switch */
 .base{display:inline-flex;gap:4px;padding:4px;border-radius:25px;background:rgba(5,40,40,.45);border:1px solid rgba(255,255,255,.45)}
 .base button{border:0;border-radius:21px;background:transparent;color:#fff;font-weight:600;padding:0 18px}.base button:hover{background:rgba(255,255,255,.16)}
 .base button[aria-pressed=true]{background:var(--gold);color:#3a2300}.base :focus-visible{outline-color:#fff}
-.cover .base{margin-top:12px}.mk header .base{display:none}
+.cover .base{margin-top:12px}
 [hidden]{display:none!important}
 @media (max-width:1050px){.stage{grid-template-columns:repeat(5,1fr);row-gap:18px}}
 @media (max-width:800px){
  .stage{grid-template-columns:repeat(3,1fr);padding:14px 10px 0}.board b{font-size:18px}.sale{padding:16px}.mini{flex:1 1 100%}
  .fig::after{width:60px;height:60px}.fig.hero::after{width:76px;height:76px;top:-32px}
  .cover{grid-template-columns:1fr;padding:24px 16px 36px;gap:22px}.sun{width:270px}.go{gap:8px}.go a{padding-right:8px;font-size:15px;line-height:1.2}.pickd div{grid-template-columns:repeat(3,1fr)}.pickd button{padding:6px 8px}.pickd b{font-size:14px}
- .status{width:100%;justify-content:space-between}header .base{width:100%}header .base button{flex:1}h2{font-size:18px}
+ .status{width:100%;justify-content:space-between}header .base,header .vsel{width:100%}.vsel{flex-wrap:wrap}.vsel .base{flex:1 1 auto}.vsel .base button{flex:1}.vsel select{flex:1 1 100%;min-width:0}.cover .vsel{display:flex}header .base button{flex:1}h2{font-size:18px}
  .two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}
  .top{grid-template-columns:1fr 1fr}.fig.hero{grid-column:1/-1}.fig.hero b{font-size:40px}.fig b{font-size:20px}
  td,th{padding:9px 8px}
@@ -192,16 +199,17 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
     <div>
       <img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo">
       <h1 id="cTitle">Expenditure <em>Dashboard</em></h1>
-      <p class="fl">Farm Livelihood</p>
+      <p class="fl" data-fl>Farm Livelihood</p>
       <p class="bn" lang="bn">খরচের ড্যাশবোর্ড</p>
       <p class="en">Tripura Rural Livelihood Mission</p>
+      <div class="vsel"><div class="base vb" role="group" aria-label="Vertical"><button type="button" data-v="Farm">Farm</button><button type="button" data-v="Non-farm">Non-farm</button></div><select aria-label="Other verticals" hidden></select></div>
       <div class="go">
         <a class="main" href="#overview"><span aria-hidden="true">📊</span>Open dashboard</a>
         <a href="#ranking"><span aria-hidden="true">🏆</span>District ranking</a>
         <a href="#district"><span aria-hidden="true">🗺️</span>District &amp; SMMU</a>
         <a href="#heads"><span aria-hidden="true">🌾</span>Head-wise</a>
         <a href="#details"><span aria-hidden="true">📋</span>Full details</a>
-        <a href="#mksp"><span aria-hidden="true">👩‍🌾</span>MKSP</a>
+        <a href="#mksp" data-prog><span aria-hidden="true">👩‍🌾</span><b style="font-weight:600">MKSP</b></a>
       </div>
     </div>
     <div class="sun"><div id="ring"></div><span class="live" id="live" role="status">Loading data…</span><br><div class="base" role="group" aria-label="Compare expenditure with"><button type="button" data-b="budget">Budget</button><button type="button" data-b="allocation">Allocation</button></div></div>
@@ -211,11 +219,12 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
 </section>
 <div id="inner" hidden>
 <header><div class="bar">
-    <div class="brand"><img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo"><div><h1 id="title">Expenditure Dashboard</h1><p class="fl">Farm Livelihood</p><p class="sub">All amounts in ₹ lakh</p></div></div>
+    <div class="brand"><img class="logo" src="trlm_logo.jpg" alt="Tripura Rural Livelihood Mission logo"><div><h1 id="title">Expenditure Dashboard</h1><p class="fl" data-fl>Farm Livelihood</p><p class="sub">All amounts in ₹ lakh</p></div></div>
+    <div class="vsel"><div class="base vb" role="group" aria-label="Vertical"><button type="button" data-v="Farm">Farm</button><button type="button" data-v="Non-farm">Non-farm</button></div><select aria-label="Other verticals" hidden></select></div>
     <div class="base" role="group" aria-label="Compare expenditure with"><button type="button" data-b="budget">Budget</button><button type="button" data-b="allocation">Allocation</button></div>
     <div class="status"><span id="updated" role="status"></span><button id="refresh">Refresh</button></div>
 </div></header>
-<nav aria-label="Sections"><div><a href="#home">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#ranking">🏆 District ranking</a><a href="#district">🗺️ District &amp; SMMU</a><a href="#heads">🌾 Head-wise</a><a href="#details">📋 Full details</a><a href="#mksp">👩‍🌾 MKSP</a></div></nav>
+<nav aria-label="Sections"><div><a href="#home">🏠 Home</a><a href="#overview">📊 Overview</a><a href="#ranking">🏆 District ranking</a><a href="#district">🗺️ District &amp; SMMU</a><a href="#heads">🌾 Head-wise</a><a href="#details">📋 Full details</a><a href="#mksp" data-prog>👩‍🌾 <b style="font-weight:600;margin-left:5px">MKSP</b></a></div></nav>
 <main>
   <div id="warn" class="card warn" role="alert" hidden></div>
   <div id="msg" class="card msg">Loading data…</div>
@@ -247,7 +256,8 @@ footer{background:var(--navy);color:#dbe4f5;font-size:14px}footer p{margin:2px 0
     <div id="mkBox" hidden>
       <section class="sale v" id="mkSale" aria-label="MKSP total"></section>
       <section class="court" aria-label="MKSP by district"><div class="petals"></div><div class="mtabs" id="mkTabs" role="group" aria-label="Month"></div><p class="say" id="mkSay" role="status"></p><div class="stage" id="mkStage"></div><div class="ground"></div></section>
-      <section class="card"><h2>MKSP: District &amp; SMMU and month wise expenditure</h2><p class="sub" id="mkSub"></p><div class="scroll" id="mkTable" tabindex="0" aria-label="MKSP expenditure by district and month"></div></section>
+      <section class="card" id="mkHeads" style="margin-bottom:22px"><h2 id="mkH2"></h2><p class="sub" id="mkHs"></p><div class="scroll" id="mkHeadTable"></div></section>
+      <section class="card"><h2 id="mkH"></h2><p class="sub" id="mkSub"></p><div class="scroll" id="mkTable" tabindex="0" aria-label="MKSP expenditure by district and month"></div></section>
     </div>
   </div>
 </main>
@@ -270,9 +280,34 @@ let base=DEFAULT_BASE==='budget'?'budget':'allocation';
 const Base=()=>base==='budget'?'Budget':'Allocation';
 function useBase(){
   if(!D.hasAllocation)base='budget';
-  D.heads.forEach(h=>{h.budget=h.both[base][0];h.budgetBy=h.both[base][1]});
-  document.querySelectorAll('.base button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.b===base);if(b.dataset.b==='allocation')b.disabled=!D.hasAllocation});
+  D.every.forEach(h=>{h.budget=h.both[base][0];h.budgetBy=h.both[base][1]});
+  document.querySelectorAll('.base:not(.vb) button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.b===base);if(b.dataset.b==='allocation')b.disabled=!D.hasAllocation});
   document.querySelectorAll('[data-w]').forEach(x=>x.textContent=x.dataset.w?Base():base);
+}
+// Vertical: every page below works on the heads of the chosen vertical only
+let vert=DEFAULT_VERTICAL;const ALLV='*',NOV='';
+const PROG={Farm:'MKSP','Non-farm':'SVEP'}, ICON={MKSP:'👩‍🌾',SVEP:'🏪'};
+const vname=h=>h.component==='MKSP'?'Farm':h.component==='SVEP'?'Non-farm':/^non[\s-]*farm/i.test(h.vertical)?'Non-farm':/^farm/i.test(h.vertical)?'Farm':h.vertical;
+function useVertical(){
+  const main=D.every.filter(h=>!SEPARATE.includes(h.component)), mapped=main.some(h=>h.vertical);
+  main.forEach(h=>h.vert=mapped||h.component==='SVEP'?vname(h):'Farm');       // nothing mapped yet: everything is Farm, as before
+  const more=[...new Set(main.map(h=>h.vert))].filter(v=>v&&!PROG[v]).sort().map(v=>[v,v]);
+  if(main.some(h=>!h.vert))more.push([NOV,'Not mapped yet']);
+  if(more.length)more.push([ALLV,'All verticals']);
+  if(!PROG[vert]&&!more.some(x=>x[0]===vert))vert='Farm';
+  D.heads=vert===ALLV?main:main.filter(h=>h.vert===vert);
+  MK=PROG[vert]?D.every.filter(h=>h.component===PROG[vert]):[];
+  document.querySelectorAll('.vsel').forEach(x=>{
+    x.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q.dataset.v===vert));
+    const s=x.querySelector('select');s.hidden=!more.length;s.classList.toggle('on',!PROG[vert]);
+    s.innerHTML='<option value="-" disabled>Other verticals</option>'+more.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');s.value=PROG[vert]?'-':vert});
+  const t=vert===ALLV?'All verticals':vert===NOV?'Heads not mapped yet':PROG[vert]?vert+' Livelihood':vert, p=PROG[vert];
+  document.querySelectorAll('[data-fl]').forEach(x=>x.textContent=t);
+  document.querySelectorAll('[data-prog]').forEach(x=>{x.hidden=!p;if(p){x.hash=p.toLowerCase();x.querySelector('b').textContent=p;const s=x.querySelector('span');s?s.textContent=ICON[p]:x.firstChild.textContent=ICON[p]+' '}});
+}
+function setVertical(v){
+  vert=v;F.comp=F.dist=F.month='';F.head.clear();mkMonth='';useVertical();render();mksp();
+  if(/^#(mksp|svep)$/.test(location.hash))location.hash=PROG[v]?PROG[v].toLowerCase():'overview';
 }
 const hid=h=>h.component+'|'+h.code+'|'+h.name;
 
@@ -317,11 +352,13 @@ function cover(){
 const stamp=()=>new Date(D.updated).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const VIEWS=['home','overview','ranking','district','heads','details','mksp'];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  const q=location.hash.slice(1), own=q==='mksp'?'Farm':q==='svep'?'Non-farm':'';
+  if(own&&vert!==own){vert=own;if(D){F.comp=F.dist=F.month='';F.head.clear();mkMonth='';useVertical();render();mksp()}}
+  const v=own?'mksp':VIEWS.includes(q)?q:'home';
   $('home').hidden=v!=='home';$('inner').hidden=v==='home';
   document.body.classList.toggle('mk',v==='mksp');
   document.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
-  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&v!=='home')a.parentNode.scrollLeft=a.offsetLeft-16});
+  document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+(own?q:v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on&&v!=='home')a.parentNode.scrollLeft=a.offsetLeft-16});
   scrollTo(0,0);
 }
 const LOOK={Dhalai:'#b0146a',Gomati:'#7a28c4',Khowai:'#946000',North:'#0b7f7a',Sepahijala:'#8a4a22',South:'#c2440a',Unakoti:'#1779a8',West:'#1f5fc4',SMMU:'#0d6b4a'};
@@ -329,6 +366,11 @@ const PAL=['#b0146a','#cf4a0c','#7a28c4','#0b7f7a','#1f5fc4','#a86f00','#0d6b4a'
 const look=x=>LOOK[x]||'#0d6b4a';
 const isS=x=>/^smmu$/i.test(x);
 const pc=(a,b)=>b?fmt(a/b*100,1)+'%':'–';
+function board(r,k,byP,mx,tot){
+  const w=byP?Math.max(0,Math.min(100,r.p||0)):Math.max(0,r.s/mx*100), L=v=>'₹'+lakh(v), medal=k<3&&r.s>0&&(!byP||r.p!==null);
+  return [look(r.x),`<span class="rk${isS(r.x)||medal?' m':''}">${isS(r.x)?'🏢':byP&&r.p===null?'–':medal?['🥇','🥈','🥉'][k]:'#'+(k+1)}</span><span class="board"><strong>${esc(r.x)}</strong><b>${!byP?L(r.s)+' L':r.p===null?'No '+base:fmt(r.p,1)+'% used'}</b><div class="pb"><i style="width:${w}%"></i></div>`+
+    (byP?`<small class="am">Spent <span>${L(r.s)} L</span></small><small class="nw">${Base()} <span>${L(r.b)} L</span></small><small>Balance <span>${L(r.b-r.s)} L</span></small>`:`<small>${r.s>0?pc(r.s,tot)+' of total':'No expenditure'}</small>`)+'</span>'];
+}
 function ranking({heads,months,d,m,mv,total,budget,used,comps,where}){
   const nD=D.districts.filter(x=>!isS(x)).length, all=sum(mv), dSpent=D.districts.map((x,i)=>sum(heads.map(h=>spent(h,i,m)))), dTot=sum(dSpent);
   const when=m===null?months[0]+' to '+months[months.length-1]:months[m];
@@ -351,31 +393,42 @@ function ranking({heads,months,d,m,mv,total,budget,used,comps,where}){
     byP&&r.p!==null?`<b>${esc(r.x)}</b> ${d===null?'has used the highest share of its '+base:isS(r.x)?'has used this share of its '+base:'is number '+(rank.indexOf(r)+1)+' of '+nD+' by % of '+base+' used'}, ${esc(when)}: <b>${P(r)}</b> (${L(r.s)} lakh of ${L(r.b)} lakh).`+most:
     `<b>${esc(r.x)}</b>, ${esc(when)}: <b>${L(r.s)} lakh</b>. No ${base} is set for this selection.`+most)+(byP&&rh0.length<heads.length?` Ranking covers ${rh0.length} of ${heads.length} heads that have ${base==='budget'?'a budget':'an allocation'}.`:'');
   const mx=Math.max(...rank.map(r=>r.s),1);
-  $('stage').innerHTML=rank.map((r,k)=>{const w=byP?Math.max(0,Math.min(100,r.p||0)):Math.max(0,r.s/mx*100);
-    return `<button data-i="${r.i}" style="--c:${look(r.x)}" class="${d!==null&&d!==r.i?'dim':''}" aria-pressed="${d===r.i}"><span class="rk${isS(r.x)||k<3&&r.s>0&&(!byP||r.p!==null)?' m':''}">${isS(r.x)?'🏢':byP&&r.p===null?'–':k<3&&r.s>0?['🥇','🥈','🥉'][k]:'#'+(k+1)}</span><span class="board"><strong>${esc(r.x)}</strong><b>${!byP?L(r.s)+' L':r.p===null?'No '+base:P(r)+' used'}</b><div class="pb"><i style="width:${w}%"></i></div>`+
-    (byP?`<small class="am">Spent <span>${L(r.s)} L</span></small><small class="nw">${Base()} <span>${L(r.b)} L</span></small><small>Balance <span>${L(r.b-r.s)} L</span></small>`:`<small>${r.s>0?pc(r.s,dTot)+' of total':'No expenditure'}</small>`)+`</span></button>`}).join('');
+  $('stage').innerHTML=rank.map((r,k)=>{const [c,h]=board(r,k,byP,mx,dTot);return `<button data-i="${r.i}" style="--c:${c}" class="${d!==null&&d!==r.i?'dim':''}" aria-pressed="${d===r.i}">${h}</button>`}).join('');
   $('rSub').textContent=where+', '+when+(d===null?'. Tap a district above to see only its heads.':'. Tap '+where+' again to see all districts.');
   const hx=Math.max(hr.length?hr[0].s:0,1);
   $('hcards').innerHTML=hr.map(({h,s,b},k)=>`<li style="--c:${PAL[D.heads.indexOf(h)%PAL.length]}" class="${s?'':'none'}"><span class="no">${k+1}</span><div><strong>${esc((h.code+' '+h.name).trim())}</strong><b>₹${lakh(s)} lakh</b><div class="pb"><i style="width:${Math.max(0,s/hx*100)}%"></i></div><small>${s?pc(s,total)+' of total':'No expenditure'}${b?' · '+pc(s,b)+' of '+base+' used':''}</small></div></li>`).join('');
 }
 function mksp(){
-  $('mkBox').hidden=!MK.length;$('mkMsg').hidden=MK.length>0;$('mkMsg').textContent='MKSP expenditure has not been selected for display yet.';
+  const P=PROG[vert]||'';
+  $('mkBox').hidden=!MK.length;$('mkMsg').hidden=MK.length>0;$('mkMsg').textContent=P?P+' expenditure has not been selected for display yet. Tick Show for its heads in the Dashboard Settings tab.':'';
   if(!MK.length)return;
-  let last=0;D.months.forEach((m,i)=>{if(MK.some(h=>h.data.some(r=>r[i]))||D.heads.some(h=>h.data.some(r=>r[i])))last=i});
+  let last=0;D.months.forEach((m,i)=>{if(D.every.some(h=>h.data.some(r=>r[i])))last=i});
   const months=D.months.slice(0,last+1);if(!months.includes(mkMonth))mkMonth='';
   const m=mkMonth?months.indexOf(mkMonth):null, at=(i,k)=>sum(MK.map(h=>spent(h,i,k)));
   const mv=months.map((x,k)=>at(null,k)), all=at(null,null), total=m===null?all:mv[m], when=m===null?months[0]+' to '+months[last]:mkMonth;
-  const rank=D.districts.map((x,i)=>({x,i,s:at(i,m),y:at(i,null)})).sort((a,b)=>isS(a.x)-isS(b.x)||b.s-a.s), ds=rank.filter(r=>!isS(r.x)), on=ds.filter(r=>r.s>0).length;
-  const best=mv.indexOf(Math.max(...mv)), top=ds[0]&&ds[0].s>0?ds[0]:null, prev=m?mv[m-1]:0;
-  const mini=[[on+' of '+ds.length,'Districts with expenditure'],[top?top.x:'–','Highest district'],m===null?[all>0?months[best]:'–','Highest month']:[pc(total,all),'Share of '+months[0]+' to '+months[last]],
-    m===null?['₹'+lakh(all/months.length)+' lakh','Average per month']:[prev>0?(total>=prev?'+':'−')+fmt(Math.abs(total-prev)/prev*100,1)+'%':'–',m?'Compared with '+months[m-1]:'No earlier month']];
-  $('mkSale').innerHTML=`<div class="r1"><div><div class="tt">MKSP expenditure · All districts · ${esc(when)}</div><div class="big">₹${lakh(total)} <small>lakh</small></div><div class="tt">Shown separately, not included in the other tabs</div></div><div class="mini">${mini.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div></div>`;
+  // % uses only the heads that have a budget/allocation
+  const wb=MK.filter(h=>h.budgetBy), byP=wb.length>0, src=byP?wb:MK, B=sum(wb.map(h=>h.budget)), U=sum(wb.map(h=>spent(h,null,m)));
+  const rank=D.districts.map((x,i)=>{const s=sum(src.map(h=>spent(h,i,m))),b=byP?sum(src.map(h=>bud(h,i))):0;return {x,i,s,b,p:b?s/b*100:null}})
+    .sort((a,b)=>isS(a.x)-isS(b.x)||(byP?(b.p??-1)-(a.p??-1):0)||b.s-a.s);
+  const top=rank[0]&&!isS(rank[0].x)&&rank[0].s>0?rank[0]:null, best=mv.indexOf(Math.max(...mv)), prev=m?mv[m-1]:0, inTot=!SEPARATE.includes(P);
+  const mini=byP?[['₹'+lakh(B)+' lakh',Base()],[pc(U,B),Base()+' used'],['₹'+lakh(B-U)+' lakh','Balance']]:[[String(MK.length),MK.length>1?'Heads':'Head'],[top?top.x:'–','Highest district'],['₹'+lakh(all/months.length)+' lakh','Average per month']];
+  mini.push(m===null?[all>0?months[best]:'–','Highest month']:[prev>0?(total>=prev?'+':'−')+fmt(Math.abs(total-prev)/prev*100,1)+'%':'–',m?'Compared with '+months[m-1]:'No earlier month']);
+  $('mkSale').innerHTML=`<div class="r1"><div><div class="tt">${P} expenditure · All districts · ${esc(when)}</div><div class="big">₹${lakh(total)} <small>lakh</small></div><div class="tt">${inTot?'Included in the '+vert+' total':'Shown separately, not included in the '+vert+' total'}</div></div><div class="mini">${mini.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div></div>`;
   $('mkTabs').innerHTML=[['','🏆 All months'],...months.map(x=>[x,x])].map(([v,t])=>`<button data-m="${esc(v)}" aria-pressed="${mkMonth===v}">${esc(t)}</button>`).join('');
-  $('mkSay').innerHTML=top?`<b>${esc(top.x)}</b> spent the most on MKSP, ${esc(when)}: <b>₹${lakh(top.s)} lakh</b>, ${pc(top.s,total)} of the total.`:`No MKSP expenditure is recorded in any district, ${esc(when)}.`;
+  $('mkSay').innerHTML=(!top?`No ${P} expenditure is recorded in any district, ${esc(when)}.`:byP&&top.p!==null?`<b>${esc(top.x)}</b> has used the highest share of its ${P} ${base}, ${esc(when)}: <b>${fmt(top.p,1)}%</b> (₹${lakh(top.s)} lakh of ₹${lakh(top.b)} lakh).`:`<b>${esc(top.x)}</b> spent the most on ${P}, ${esc(when)}: <b>₹${lakh(top.s)} lakh</b>.`)+
+    (byP&&wb.length<MK.length?` Based on ${wb.length} of ${MK.length} heads that have ${base==='budget'?'a budget':'an allocation'}.`:byP?'':` No ${base} is set for ${P}.`);
   const mx=Math.max(...rank.map(r=>r.s),1);
-  $('mkStage').innerHTML=rank.map((r,k)=>`<div class="bd" style="--c:${look(r.x)}"><span class="rk${isS(r.x)||k<3&&r.s>0?' m':''}">${isS(r.x)?'🏢':k<3&&r.s>0?['🥇','🥈','🥉'][k]:'#'+(k+1)}</span><span class="board"><strong>${esc(r.x)}</strong><b>₹${lakh(r.s)} L</b><div class="pb"><i style="width:${Math.max(0,r.s/mx*100)}%"></i></div><small>${r.s>0?pc(r.s,total)+' of total':'No expenditure'}</small></span></div>`).join('');
-  const rows=[...rank].sort((a,b)=>isS(a.x)-isS(b.x)||b.y-a.y), td=v=>`<td class="${v?'':'z'}">${lakh(v)}</td>`;
-  $('mkSub').textContent='Head '+MK.map(h=>h.code||h.name).join(', ')+'. ₹ lakh, highest to lowest, SMMU last.';
+  $('mkStage').innerHTML=rank.map((r,k)=>{const [c,h]=board(r,k,byP,mx,total);return `<div class="bd" style="--c:${c}">${h}</div>`}).join('');
+  $('mkHeads').hidden=MK.length<2;
+  if(MK.length>1){
+    $('mkH2').textContent=P+': head-wise expenditure';$('mkHs').textContent=when+(byP?'. '+Base()+' is for the full year':'');
+    const row=(c,n,b,s)=>`<tr><td>${esc(c)}</td><td>${esc(n)}</td>${byP?`<td>${b?lakh(b):'–'}</td>`:''}<td>${lakh(s)}</td>${byP?`<td class="${b&&s>b?'hi':''}">${b?fmt(s/b*100,1)+'%':s?'No '+base:'–'}</td><td class="${b&&s>b?'hi':''}">${b?lakh(b-s):'–'}</td>`:''}</tr>`;
+    $('mkHeadTable').innerHTML='<table><thead><tr><th>Code</th><th>Head name</th>'+(byP?'<th>'+Base()+'</th>':'')+'<th>Expenditure</th>'+(byP?'<th>Used %</th><th>Balance</th>':'')+'</tr></thead><tbody>'+MK.map(h=>row(h.code,h.name,h.budget||0,spent(h,null,m))).join('')+
+      `</tbody><tfoot><tr><td>Total</td><td></td>${byP?`<td>${lakh(B)}</td>`:''}<td>${lakh(total)}</td>${byP?`<td>${pc(U,B)}</td><td>${lakh(B-U)}</td>`:''}</tr></tfoot></table>`;
+  }
+  const rows=D.districts.map((x,i)=>({x,i,y:at(i,null)})).sort((a,b)=>isS(a.x)-isS(b.x)||b.y-a.y), td=v=>`<td class="${v?'':'z'}">${lakh(v)}</td>`;
+  $('mkH').textContent=P+': District & SMMU and month wise expenditure';
+  $('mkSub').textContent=(MK.length>1?'All '+MK.length+' heads':'Head '+(MK[0].code||MK[0].name))+'. ₹ lakh, highest to lowest, SMMU last.';
   $('mkTable').innerHTML='<table><thead><tr><th>District / SMMU</th>'+months.map(x=>`<th>${esc(x)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+
     rows.map(r=>`<tr><td>${esc(r.x)}</td>${months.map((x,k)=>td(at(r.i,k))).join('')}<td>${lakh(r.y)}</td></tr>`).join('')+
     `</tbody><tfoot><tr><td>Total</td>${mv.map(v=>`<td>${lakh(v)}</td>`).join('')}<td>${lakh(all)}</td></tr></tfoot></table>`;
@@ -386,7 +439,7 @@ function render(){
   $('cTitle').innerHTML=esc(D.title).replace(/^(\S+)\s+(.+)$/,'$1 <em>$2</em>');
   cover();
   $('msg').hidden=D.heads.length>0; $('app').hidden=!D.heads.length;
-  if(!D.heads.length){$('msg').textContent='No expenditure heads have been selected for display yet.';return}
+  if(!D.heads.length){$('msg').textContent=PROG[vert]?'No '+vert+' heads are shown yet. In the Dashboard Settings tab, choose '+vert+' in the Vertical column and tick Show.':'No expenditure heads have been selected for display yet.';return}
 
   // months up to the last one that has any spending
   let last=0; D.months.forEach((m,i)=>{if(D.heads.some(h=>h.data.some(r=>r[i])))last=i});
@@ -483,9 +536,7 @@ async function load(){
     const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'t='+Date.now());
     const j=await r.json();
     if(j.error)throw new Error(j.error);
-    // MKSP is kept out of every other tab and total
-    MK=j.heads.filter(h=>h.component==='MKSP');j.heads=j.heads.filter(h=>h.component!=='MKSP');
-    D=j;D.heads.forEach(h=>h.both={budget:[h.budget,h.budgetBy],allocation:[h.allocation||null,h.allocationBy||null]});useBase();$('warn').hidden=true;
+    D=j;D.every=j.heads;D.every.forEach(h=>{if(h.component==='SVEP')h.code=h.code.replace(/^(K\d\d)0$/,'$1');h.vertical=String(h.vertical||'').trim();h.both={budget:[h.budget,h.budgetBy],allocation:[h.allocation||null,h.allocation?h.allocationBy:null]}});useBase();useVertical();$('warn').hidden=true;
     $('updated').textContent=$('fUp').textContent='Last updated '+stamp();
     render();mksp();
   }catch(e){
@@ -498,7 +549,7 @@ async function load(){
 [['fComp','comp'],['fDist','dist'],['fMonth','month']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
 $('reset').onclick=()=>{F.comp=F.dist=F.month='';F.head.clear();render()};
 $('refresh').onclick=load;
-document.querySelectorAll('.base').forEach(x=>x.onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;base=b.dataset.b;useBase();render()});
+document.querySelectorAll('.base:not(.vb)').forEach(x=>x.onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;base=b.dataset.b;useBase();render();mksp()});
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){F.dist=D.districts[b.dataset.i];render();location.hash='overview'}};
 $('mtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('mtabs').scrollLeft;F.month=b.dataset.m;render();$('mtabs').scrollLeft=x;[...$('mtabs').children].find(q=>q.dataset.m===F.month)?.focus({preventScroll:true})};
 $('mkTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('mkTabs').scrollLeft;mkMonth=b.dataset.m;mksp();$('mkTabs').scrollLeft=x;[...$('mkTabs').children].find(q=>q.dataset.m===mkMonth)?.focus({preventScroll:true})};
@@ -516,6 +567,7 @@ $('hPop').onchange=e=>{const v=e.target.value;if(!v)F.head.clear();else e.target
 document.addEventListener('click',e=>{if(!e.target.closest('.pick'))pop(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hPop').hidden){pop(false);$('hBtn').focus()}});
 $('view').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
+document.querySelectorAll('.vsel').forEach(x=>{x.querySelector('select').onchange=e=>{if(D)setVertical(e.target.value)};x.querySelector('.vb').onclick=e=>{const q=e.target.closest('button');if(q&&D&&q.dataset.v!==vert)setVertical(q.dataset.v)}});
 setInterval(()=>{if(!document.hidden)load()},REFRESH);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>REFRESH)load()});
 const tip=$('tip');
